@@ -16,11 +16,10 @@ interface DictionaryDao {
         FROM dictionary d
         WHERE  d.level = :level
           AND d.topic in (:topics)
-          AND d.chapter in (:chapters) 
           AND NOT EXISTS (
               SELECT 1 
               FROM progresses p 
-              WHERE p.lexeme_id = d.lexemeCode 
+              WHERE p.lexeme_code = d.lexeme_code 
           )
         LIMIT :limit
         """
@@ -28,7 +27,6 @@ interface DictionaryDao {
     suspend fun pickNextLexemes(
         level: Level,
         topics: List<String>,
-        chapters: List<String>,
         limit: Int
     ): List<DictionaryEntity>
 
@@ -38,43 +36,21 @@ interface DictionaryDao {
         FROM dictionary d
         WHERE d.level = :level
           AND d.topic  in  (:topics)
-          AND d.chapter in (:chapters)
           AND NOT EXISTS (
               SELECT 1
               FROM progresses p
-              WHERE p.lexeme_id = d.lexemeCode
+              WHERE p.lexeme_code = d.lexeme_code
           )
         """
     )
     suspend fun countRemaining(
         level: Level,
         topics: List<String>,
-        chapters: List<String>,
     ): Int
 
-    @Query("SELECT * FROM dictionary WHERE lexemeCode IN ( :ids )")
+    @Query("SELECT * FROM dictionary WHERE lexeme_code IN ( :ids )")
     suspend fun findByIds(ids: List<String>): List<DictionaryEntity>
 
-    @Query(
-        """
-        SELECT DISTINCT chapter
-        FROM dictionary
-        WHERE chapter IS NOT NULL AND TRIM(chapter) != ''
-        ORDER BY chapter ASC
-        """
-    )
-    suspend fun loadDistinctChapters(): List<String>
-
-    @Query(
-        """
-        SELECT DISTINCT chapter
-        FROM dictionary
-        WHERE level = :level
-          AND chapter IS NOT NULL AND TRIM(chapter) != ''
-        ORDER BY chapter ASC
-        """
-    )
-    suspend fun loadDistinctChaptersByLevel(level: Level): List<String>
 
 }
 

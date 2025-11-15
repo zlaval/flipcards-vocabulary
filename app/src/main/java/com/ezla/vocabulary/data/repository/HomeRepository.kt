@@ -38,10 +38,8 @@ interface HomeRepository {
     suspend fun updateActiveCourse(
         deckSize: Int,
         topics: String,
-        chapters: String
     )
 
-    suspend fun loadAvailableChapters(): List<String>
 }
 
 @Singleton
@@ -85,7 +83,6 @@ class DefaultHomeRepository @Inject constructor(
             level = level,
             deckSize = deckSize,
             topics = topics,
-            chapters = chapters,
             active = true
         )
         courseDao.replaceActive(target)
@@ -100,20 +97,15 @@ class DefaultHomeRepository @Inject constructor(
     override suspend fun updateActiveCourse(
         deckSize: Int,
         topics: String,
-        chapters: String
     ) {
         val active = courseDao.findActive() ?: return
         val updated = active.copy(
             deckSize = deckSize,
             topics = topics,
-            chapters = chapters,
         )
         courseDao.update(updated)
     }
 
-    override suspend fun loadAvailableChapters(): List<String> {
-        return dictionaryDao.loadDistinctChapters().sortedByChapterOrder()
-    }
 }
 
 private fun ProgressStatusHistoryRow.toDailyStatusCount(): DailyStatusCount? {

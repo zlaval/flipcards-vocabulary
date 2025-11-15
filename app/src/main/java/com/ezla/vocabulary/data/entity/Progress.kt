@@ -14,15 +14,15 @@ import kotlin.random.Random
     tableName = "progresses",
     indices = [
         Index(value = ["lexeme_code", "status"], unique = true),
-        Index(value = ["status","next_review" ]),
-        Index(value = ["status" ]),
-        Index(value = ["status_updated_at" ]),
+        Index(value = ["status", "next_review"]),
+        Index(value = ["status"]),
+        Index(value = ["status_updated_at"]),
     ],
     foreignKeys = [
         ForeignKey(
             entity = DictionaryEntity::class,
-            parentColumns = ["lexeme_code"],
-            childColumns = ["lexeme_code"],
+            parentColumns = ["lexeme_code", "language_code"],
+            childColumns = ["lexeme_code", "language_code"],
             onDelete = ForeignKey.RESTRICT
         ),
         ForeignKey(
@@ -42,6 +42,9 @@ data class ProgressEntity(
 
     @ColumnInfo(name = "lexeme_code")
     val lexemeCode: String,
+
+    @ColumnInfo(name = "language_code")
+    val languageCode: String,
 
     @ColumnInfo(name = "status")
     val status: ReviewStatus,

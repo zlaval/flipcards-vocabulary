@@ -126,25 +126,6 @@ fun SettingsDialog(
                                 )
                             }
 
-                            SelectionSection(
-                                title = stringResource(id = R.string.settings_chapters_label),
-                                modifier = Modifier.weight(1f),
-                                leadingContent = {
-                                    if (state.chapterOptions.isNotEmpty()) {
-                                        AllSelectionRow(
-                                            checked = state.selectedChapters.containsAll(state.chapterOptions),
-                                            onCheckedChange = { viewModel.onChaptersAllToggle(it) }
-                                        )
-                                    }
-                                }
-                            ) {
-                                ScrollableCheckboxList(
-                                    items = state.chapterOptions,
-                                    isSelected = { chapter -> state.selectedChapters.contains(chapter) },
-                                    label = { chapter -> chapter },
-                                    onToggle = { chapter -> viewModel.onChapterToggled(chapter) }
-                                )
-                            }
                         }
 
                         SelectionSection(

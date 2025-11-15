@@ -93,17 +93,15 @@ interface ProgressDao {
         """
         SELECT
             p.id AS progress_id,
-            p.lexeme_id AS lexeme_id,
+            p.lexeme_code AS lexeme_code,
             p.status AS status,
             p.last_review AS last_review,
             d.level AS level,
             d.lexeme AS lexeme,
-            d.translation AS translation,
-            d.chapter AS chapter,
             d.topic AS topic
         FROM progresses p
         INNER JOIN dictionary d
-            ON d.lexemeCode = p.lexeme_id
+            ON d.lexeme_code = p.lexeme_code
         WHERE p.status = :status
         ORDER BY p.last_review DESC
         LIMIT :limit OFFSET :offset
@@ -170,8 +168,8 @@ interface ProgressDao {
 data class WordBankRow(
     @ColumnInfo(name = "progress_id")
     val progressId: String,
-    @ColumnInfo(name = "lexeme_id")
-    val lexemeId: String,
+    @ColumnInfo(name = "lexeme_code")
+    val lexemeCode: String,
     @ColumnInfo(name = "status")
     val status: ReviewStatus,
     @ColumnInfo(name = "last_review")
@@ -180,10 +178,6 @@ data class WordBankRow(
     val level: Level,
     @ColumnInfo(name = "lexeme")
     val lexeme: String,
-    @ColumnInfo(name = "translation")
-    val translation: String,
-    @ColumnInfo(name = "chapter")
-    val chapter: String,
     @ColumnInfo(name = "topic")
     val topic: Topic,
 )

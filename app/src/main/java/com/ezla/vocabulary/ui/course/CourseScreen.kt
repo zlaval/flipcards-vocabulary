@@ -122,18 +122,6 @@ fun CourseScreen(
                         )
                     }
 
-                    SelectionSection(
-                        title = stringResource(R.string.course_section_chapters),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        ScrollableCheckboxList(
-                            items = state.chapterOptions,
-                            isSelected = { state.selectedChapters.contains(it) },
-                            label = { it },
-                            onToggle = onChapterToggle,
-                            maxHeight = filterListHeight
-                        )
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))

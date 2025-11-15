@@ -13,13 +13,11 @@ import java.time.Instant
 
 data class WordBankEntry(
     val progressId: String,
-    val lexemeId: String,
+    val lexemeCode: String,
     val lexeme: String,
     val level: Level,
     val status: ReviewStatus,
     val lastReview: Long,
-    val translation: String,
-    val chapter: String,
     val topic: Topic
 )
 
@@ -72,9 +70,8 @@ private fun WordBankRow.toEntry(): WordBankEntry {
         level = level,
         status = status,
         lastReview = lastReview,
-        lexemeId = lexemeId,
-        translation = translation,
-        chapter = chapter,
+        lexemeCode = lexemeCode,
         topic = topic,
-    )
+
+        )
 }

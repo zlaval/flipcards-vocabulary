@@ -37,8 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ezla.vocabulary.data.domain.CardDTO
 import androidx.core.graphics.toColorInt
+import com.ezla.vocabulary.data.domain.CardDTO
 
 enum class CardOrientation {
     FRONT,
@@ -95,21 +95,7 @@ fun FlashCard(
                         ) {
                             Text(text = data.word.level.name, color = Color.Black, fontSize = 14.sp)
                         }
-                        val chapterLabel = data.word.chapter.trim()
-                        if (chapterLabel.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .background(Color.LightGray, RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = chapterLabel,
-                                    color = Color.Black,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
+
                     }
                     if (!indicatorLabel.isNullOrBlank() && indicatorAlpha > 0f && !data.isReview()) {
                         Box(
@@ -150,7 +136,7 @@ fun FlashCard(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     val text = when (orientation) {
-                        CardOrientation.FRONT -> data.word.translation
+                        CardOrientation.FRONT -> data.word.lexeme
                         CardOrientation.BACK -> data.word.lexeme
                     }
                     Text(
@@ -164,7 +150,7 @@ fun FlashCard(
                     )
 
                     val ipaText = data.word.ipa
-                    if (orientation == CardOrientation.BACK && ipaText.isNotBlank()) {
+                    if (orientation == CardOrientation.BACK && ipaText?.isNotBlank() == true) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = ipaText,

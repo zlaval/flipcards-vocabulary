@@ -20,8 +20,6 @@ data class SettingsUiState(
     val selectedDeckSize: Int? = null,
     val topicOptions: List<Topic> = Topic.entries.toList(),
     val selectedTopics: Set<Topic> = emptySet(),
-    val chapterOptions: List<String> = emptyList(),
-    val selectedChapters: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     @StringRes val error: Int? = null,
@@ -44,9 +42,6 @@ class SettingsViewModel @Inject constructor(
     private fun loadActiveCurriculum() {
         viewModelScope.launch {
             val topicOptions = Topic.entries.toList()
-            val chapterOptions = runCatching { homeRepository.loadAvailableChapters() }
-                .getOrElse { emptyList() }
-                .sortedByChapterOrder()
             val active = homeRepository.findActiveCourse()
             if (active == null) {
                 _uiState.value = SettingsUiState(
@@ -54,7 +49,6 @@ class SettingsViewModel @Inject constructor(
                     isLoading = false,
                     hasActiveCurriculum = false,
                     topicOptions = topicOptions,
-                    chapterOptions = chapterOptions
                 )
             } else {
                 val baseOptions = SettingsUiState().deckSizeOptions
@@ -63,18 +57,14 @@ class SettingsViewModel @Inject constructor(
                 val selectedTopics = active.topics()
                     .mapNotNull { raw -> runCatching { Topic.valueOf(raw) }.getOrNull() }
                     .toSet()
-                val selectedChapters = active.chapters().toSet()
-                val mergedChapters =
-                    (chapterOptions + selectedChapters).distinct().sortedByChapterOrder()
+
                 _uiState.value = SettingsUiState(
                     deckSizeOptions = options,
                     selectedDeckSize = active.deckSize,
                     isLoading = false,
                     hasActiveCurriculum = true,
                     topicOptions = topicOptions,
-                    selectedTopics = if (selectedTopics.isEmpty()) topicOptions.toSet() else selectedTopics,
-                    chapterOptions = mergedChapters,
-                    selectedChapters = if (selectedChapters.isEmpty()) mergedChapters.toSet() else selectedChapters
+                    selectedTopics = selectedTopics.ifEmpty { topicOptions.toSet() },
                 )
             }
         }
@@ -96,15 +86,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun onChapterToggled(chapter: String) {
-        _uiState.update { state ->
-            val current = state.selectedChapters.toMutableSet()
-            if (!current.add(chapter)) {
-                current.remove(chapter)
-            }
-            state.copy(selectedChapters = current, error = null)
-        }
-    }
 
     fun onTopicsAllToggle(selectAll: Boolean) {
         _uiState.update { state ->
@@ -116,22 +97,6 @@ class SettingsViewModel @Inject constructor(
             } else {
                 state.copy(
                     selectedTopics = emptySet(),
-                    error = null
-                )
-            }
-        }
-    }
-
-    fun onChaptersAllToggle(selectAll: Boolean) {
-        _uiState.update { state ->
-            if (selectAll) {
-                state.copy(
-                    selectedChapters = state.chapterOptions.toSet(),
-                    error = null
-                )
-            } else {
-                state.copy(
-                    selectedChapters = emptySet(),
                     error = null
                 )
             }
@@ -152,10 +117,6 @@ class SettingsViewModel @Inject constructor(
             _uiState.value = current.copy(error = R.string.settings_error_topics_required)
             return
         }
-        if (current.selectedChapters.isEmpty()) {
-            _uiState.value = current.copy(error = R.string.settings_error_chapters_required)
-            return
-        }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, error = null) }
@@ -164,8 +125,6 @@ class SettingsViewModel @Inject constructor(
                     deckSize = size,
                     topics = current.selectedTopics
                         .map(Topic::name)
-                        .toSqlListLiteral(),
-                    chapters = current.selectedChapters
                         .toSqlListLiteral(),
                 )
             }.onSuccess {

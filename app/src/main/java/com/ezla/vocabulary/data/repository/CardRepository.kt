@@ -141,7 +141,6 @@ class DefaultCardRepository @Inject constructor(
                     level = course.level,
                     limit = needed,
                     topics = filters.topics,
-                    chapters = filters.chapters,
                 )
                 if (newLexemes.isNotEmpty()) {
                     val newProgresses = newLexemes.map { lexeme ->
@@ -149,6 +148,7 @@ class DefaultCardRepository @Inject constructor(
                             courseId = course.id,
                             lexemeCode = lexeme.lexemeCode,
                             status = ReviewStatus.LEARN,
+                            languageCode = "en",
                         )
                     }
                     progressDao.insertAll(newProgresses)
@@ -192,7 +192,6 @@ class DefaultCardRepository @Inject constructor(
             dictionaryDao.countRemaining(
                 level = course.level,
                 topics = filters.topics,
-                chapters = filters.chapters
             )
         }
         val review = progressDao.countByCurriculumAndStatus(
@@ -215,21 +214,14 @@ class DefaultCardRepository @Inject constructor(
         if (topicFilters.isEmpty()) {
             return null
         }
-        val chapterFilters = course.chapters().ifEmpty {
-            dictionaryDao.loadDistinctChaptersByLevel(course.level)
-        }.sortedByChapterOrder()
-        if (chapterFilters.isEmpty()) {
-            return null
-        }
+
         return CourseFilters(
             topics = topicFilters,
-            chapters = chapterFilters
         )
     }
 
     private data class CourseFilters(
         val topics: List<String>,
-        val chapters: List<String>,
     )
 
 }

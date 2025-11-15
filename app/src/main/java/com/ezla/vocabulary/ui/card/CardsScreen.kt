@@ -445,7 +445,7 @@ private fun MemorizedWordsDialog(
 @Composable
 private fun MemorizedWordItem(card: CardDTO) {
     val lexeme = card.word.lexeme
-    val translation = card.word.translation
+    val translation = card.word.lexeme
     val isLexemeLong = lexeme.length > 16
     Column(
         modifier = Modifier

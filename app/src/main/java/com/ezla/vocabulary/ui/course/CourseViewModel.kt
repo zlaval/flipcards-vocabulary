@@ -30,7 +30,6 @@ data class CourseUiState(
     val selectedLanguageCode: String = DEFAULT_LANGUAGE_CODE,
     val occupiedLevels: Set<Level> = emptySet(),
     val topicOptions: List<Topic> = Topic.entries.toList(),
-    val chapterOptions: List<String> = emptyList(),
     val selectedTopics: Set<Topic> = Topic.entries.toSet(),
     val selectedChapters: Set<String> = emptySet(),
 )
@@ -52,8 +51,6 @@ class CourseViewModel @Inject constructor(
 
     private fun loadInitialData() {
         viewModelScope.launch {
-            val chapterOptions =
-                runCatching { repository.loadAvailableChapters() }.getOrElse { emptyList() }
             val availableTopics = Topic.entries.toList()
             _uiState.update { state ->
                 state.copy(
@@ -61,7 +58,6 @@ class CourseViewModel @Inject constructor(
                     levelOptions = Level.entries.map { LevelOption(it) },
                     selectedDeckSize = state.selectedDeckSize,
                     topicOptions = availableTopics,
-                    chapterOptions = chapterOptions,
                     selectedTopics = availableTopics.toSet(),
                     selectedChapters = emptySet(),
                 )

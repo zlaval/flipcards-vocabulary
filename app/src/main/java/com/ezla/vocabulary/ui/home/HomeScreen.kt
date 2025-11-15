@@ -405,12 +405,6 @@ private fun CourseListRow(
     course: CourseEntity,
     onClick: () -> Unit,
 ) {
-    val chapters = course.chapters()
-        .take(10)
-        .joinToString()
-        .let {
-            if (course.chapters().size <= 10) it else "$it..."
-        }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -439,12 +433,6 @@ private fun CourseListRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = "- $chapters",
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
-        )
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
             contentDescription = null,

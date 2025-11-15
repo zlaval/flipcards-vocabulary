@@ -331,7 +331,7 @@ private fun WordInfoDialog(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = entry.translation,
+                    text = entry.lexeme,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
