@@ -1,0 +1,226 @@
+package com.ezla.vocabulary.ui.component
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ezla.vocabulary.data.domain.CardDTO
+import androidx.core.graphics.toColorInt
+
+enum class CardOrientation {
+    FRONT,
+    BACK
+}
+
+private val CARD_HEADER_HEIGHT = 50.dp
+
+@Composable
+fun FlashCard(
+    modifier: Modifier = Modifier,
+    data: CardDTO,
+    orientation: CardOrientation = CardOrientation.FRONT,
+    indicatorLabel: String? = null,
+    indicatorAlpha: Float = 0f
+) {
+
+    val color = when {
+        data.isReview() -> Color.DarkGray
+        else -> parseTopicColor(data.word.topic.colorLight)
+    }
+    val icon = when {
+        data.isReview() -> Icons.Filled.Memory
+        else -> data.word.topic.getIcon()
+    }
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            shape = RoundedCornerShape(8.dp),
+            shadowElevation = 4.dp,
+            color = Color.White
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Header row
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .fillMaxWidth()
+                        .height(CARD_HEADER_HEIGHT)
+                        .background(color)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color.LightGray, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp)
+                        ) {
+                            Text(text = data.word.level.name, color = Color.Black, fontSize = 14.sp)
+                        }
+                        val chapterLabel = data.word.chapter.trim()
+                        if (chapterLabel.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .background(Color.LightGray, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = chapterLabel,
+                                    color = Color.Black,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+                    if (!indicatorLabel.isNullOrBlank() && indicatorAlpha > 0f && !data.isReview()) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .alpha(indicatorAlpha)
+                                .border(
+                                    BorderStroke(2.dp, Color.White.copy(alpha = indicatorAlpha)),
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = indicatorLabel,
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 12.dp)
+                            .size(32.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    val text = when (orientation) {
+                        CardOrientation.FRONT -> data.word.translation
+                        CardOrientation.BACK -> data.word.lexeme
+                    }
+                    Text(
+                        text = text,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = color,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 40.sp
+                    )
+
+                    val ipaText = data.word.ipa
+                    if (orientation == CardOrientation.BACK && ipaText.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = ipaText,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            color = color.copy(alpha = 0.8f),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun parseTopicColor(value: String): Color {
+    return runCatching { Color(value.toColorInt()) }
+        .getOrElse { Color(0xFFEDEDED) }
+}
+
+
+@Composable
+fun FlipCard(
+    modifier: Modifier = Modifier,
+    front: @Composable () -> Unit,
+    back: @Composable () -> Unit,
+    flipDuration: Int = 400
+) {
+    var flipped by remember { mutableStateOf(false) }
+
+    val rotation by animateFloatAsState(
+        targetValue = if (flipped) 180f else 0f,
+        animationSpec = tween(durationMillis = flipDuration),
+        label = "flip"
+    )
+
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 8 * density
+            }
+            .clickable { flipped = !flipped }
+    ) {
+        if (rotation <= 90f) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                front()
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { rotationY = 180f }) {
+                back()
+            }
+        }
+    }
+}
