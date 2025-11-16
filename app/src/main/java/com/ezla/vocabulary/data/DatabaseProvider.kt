@@ -6,7 +6,9 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.ezla.vocabulary.data.dao.CourseDao
 import com.ezla.vocabulary.data.dao.DictionaryDao
+import com.ezla.vocabulary.data.dao.LanguageDao
 import com.ezla.vocabulary.data.dao.ProgressDao
+import com.ezla.vocabulary.data.dao.SettingsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,7 +24,7 @@ object DatabaseProvider {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
-        val databaseName = "vocabulary_v1.db"
+        val databaseName = "vocabulary_v2.db"
         val databaseFile = context.getDatabasePath(databaseName)
         val builder = Room.databaseBuilder(
             context,
@@ -53,6 +55,18 @@ object DatabaseProvider {
     @Singleton
     fun provideDictionaryDao(database: AppDatabase): DictionaryDao {
         return database.dictionaryDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideLanguageDao(database: AppDatabase): LanguageDao {
+        return database.languageDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideSettingsDao(database: AppDatabase): SettingsDao {
+        return database.settingsDao()
     }
 
 }
