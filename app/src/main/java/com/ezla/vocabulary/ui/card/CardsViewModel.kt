@@ -7,12 +7,17 @@ import com.ezla.vocabulary.data.entity.ReviewStatus
 import com.ezla.vocabulary.data.repository.CardRepository
 import com.ezla.vocabulary.data.repository.DeckLoadResult
 import com.ezla.vocabulary.data.repository.DeckSummary
+import com.ezla.vocabulary.data.repository.HomeRepository
+import com.ezla.vocabulary.ui.CourseTopBarFlags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 data class CardsUiState(
@@ -26,15 +31,17 @@ data class CardsUiState(
     val memorizedError: String? = null,
 )
 
-private const val DEFAULT_LANGUAGE_CODE = "en"
-
 @HiltViewModel
 class CardsViewModel @Inject constructor(
     private val repository: CardRepository,
+    private val homeRepository: HomeRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CardsUiState())
     val uiState: StateFlow<CardsUiState> = _uiState.asStateFlow()
+    private val courseIdForFlags = MutableStateFlow<String?>(null)
+    private val _topBarFlags = MutableStateFlow<CourseTopBarFlags?>(null)
+    val topBarFlags: StateFlow<CourseTopBarFlags?> = _topBarFlags.asStateFlow()
 
     private var inFlightJob: Job? = null
     private var memorizedJob: Job? = null
@@ -42,6 +49,25 @@ class CardsViewModel @Inject constructor(
 
     init {
         refreshDeck()
+        observeFlags()
+    }
+
+    private fun observeFlags() {
+        viewModelScope.launch {
+            combine(
+                homeRepository.observeSettingsLanguage(),
+                courseIdForFlags.flatMapLatest { id -> homeRepository.observeCourseLanguage(id) }
+            ) { settings, course ->
+                if (settings == null && course == null) {
+                    null
+                } else {
+                    CourseTopBarFlags(
+                        settingsFlag = settings?.toFlagEmoji(),
+                        courseFlag = course?.toFlagEmoji()
+                    )
+                }
+            }.collectLatest { _topBarFlags.value = it }
+        }
     }
 
     fun putBack(progressId: String) {
@@ -80,6 +106,7 @@ class CardsViewModel @Inject constructor(
 
     fun onCurriculumChanged(curriculumId: String?) {
         val target = curriculumId?.takeIf { it.isNotBlank() }
+        courseIdForFlags.value = target
         viewModelScope.launch {
             inFlightJob?.join()
             if (lastCourseId == target) {
@@ -202,6 +229,7 @@ class CardsViewModel @Inject constructor(
         }
         val merged = mergeDeck(baseline, result.cards)
         lastCourseId = resolvedCurriculumId
+        courseIdForFlags.value = resolvedCurriculumId
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             cards = merged,

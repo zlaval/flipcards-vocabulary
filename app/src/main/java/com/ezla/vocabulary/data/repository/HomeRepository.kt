@@ -34,6 +34,8 @@ interface HomeRepository {
     suspend fun findActiveCourse(): CourseEntity?
     fun observeCourses(): Flow<List<CourseEntity>>
     fun observeAvailableLanguages(): Flow<List<LanguageEntity>>
+    fun observeSettingsLanguage(): Flow<LanguageEntity?>
+    fun observeCourseLanguage(courseId: String?): Flow<LanguageEntity?>
     fun observeDailyStatusCounts(days: Int): Flow<List<DailyStatusCount>>
     suspend fun saveCourse(
         languageCode: String,
@@ -84,6 +86,34 @@ class DefaultHomeRepository @Inject constructor(
             languages.filter { language ->
                 val code = language.code.lowercase(Locale.ROOT)
                 code != settingsCode && code !in occupied
+            }
+        }
+    }
+
+    override fun observeSettingsLanguage(): Flow<LanguageEntity?> {
+        return combine(
+            settingsDao.observeSettings(),
+            languageDao.observeAll()
+        ) { settings, languages ->
+            val code = settings?.language?.lowercase(Locale.ROOT)
+            languages.firstOrNull { entry ->
+                entry.code.lowercase(Locale.ROOT) == code
+            }
+        }
+    }
+
+    override fun observeCourseLanguage(courseId: String?): Flow<LanguageEntity?> {
+        return combine(
+            courseDao.observeAll(),
+            languageDao.observeAll()
+        ) { courses, languages ->
+            val targetCourse = when {
+                courseId.isNullOrBlank() -> courses.firstOrNull { it.active }
+                else -> courses.firstOrNull { it.id == courseId }
+            } ?: return@combine null
+            val code = targetCourse.languageCode.lowercase(Locale.ROOT)
+            languages.firstOrNull { entry ->
+                entry.code.lowercase(Locale.ROOT) == code
             }
         }
     }

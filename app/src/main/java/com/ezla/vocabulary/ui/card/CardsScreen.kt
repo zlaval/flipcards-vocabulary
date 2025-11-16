@@ -70,6 +70,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.ezla.vocabulary.R
 import com.ezla.vocabulary.data.domain.CardDTO
 import com.ezla.vocabulary.data.repository.DeckSummary
+import com.ezla.vocabulary.ui.CourseTopBarFlags
 import com.ezla.vocabulary.ui.component.CardOrientation
 import com.ezla.vocabulary.ui.component.FlashCard
 import com.ezla.vocabulary.ui.component.FlipCard
@@ -85,7 +86,8 @@ fun CardsRoute(
     viewModel: CardsViewModel = hiltViewModel(),
     showSettingsDialog: Boolean = false,
     onSettingsDismiss: () -> Unit = {},
-    onSettingsSaved: () -> Unit = {}
+    onSettingsSaved: () -> Unit = {},
+    onTopBarFlagsChanged: (CourseTopBarFlags?) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -104,6 +106,14 @@ fun CardsRoute(
 
     LaunchedEffect(latestCourseId) {
         viewModel.onCurriculumChanged(latestCourseId)
+    }
+
+    val flags by viewModel.topBarFlags.collectAsState()
+    LaunchedEffect(flags) {
+        onTopBarFlagsChanged(flags)
+    }
+    DisposableEffect(Unit) {
+        onDispose { onTopBarFlagsChanged(null) }
     }
 
     CardsScreen(

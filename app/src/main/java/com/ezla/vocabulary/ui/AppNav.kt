@@ -22,6 +22,11 @@ import com.ezla.vocabulary.ui.home.HomeRoute
 import com.ezla.vocabulary.ui.menu.Menu
 import com.ezla.vocabulary.ui.wordbank.WordBankRoute
 
+data class CourseTopBarFlags(
+    val settingsFlag: String?,
+    val courseFlag: String?,
+)
+
 object Routes {
     const val Home = "home"
     const val Course = "course"
@@ -50,13 +55,18 @@ fun AppNav(
     val currentRoute = navBackStackEntry?.destination?.route
     val normalizedRoute = currentRoute?.substringBefore("?") ?: ""
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var cardsTopBarFlags by remember { mutableStateOf<CourseTopBarFlags?>(null) }
+    if (normalizedRoute != Routes.Card && cardsTopBarFlags != null) {
+        cardsTopBarFlags = null
+    }
 
     Scaffold(
         topBar = {
             Menu(
                 navController = navController,
                 route = normalizedRoute,
-                onSettingsClick = { showSettingsDialog = true }
+                onSettingsClick = { showSettingsDialog = true },
+                courseFlags = if (normalizedRoute == Routes.Card) cardsTopBarFlags else null
             )
         }
     ) { paddingValues ->
@@ -113,7 +123,8 @@ fun AppNav(
                     onSettingsDismiss = { showSettingsDialog = false },
                     onSettingsSaved = {
                         showSettingsDialog = false
-                    }
+                    },
+                    onTopBarFlagsChanged = { cardsTopBarFlags = it }
                 )
             }
             composable(route = Routes.WordBank) {

@@ -1,7 +1,10 @@
 package com.ezla.vocabulary.ui.menu
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Home
@@ -23,11 +26,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ezla.vocabulary.R
+import com.ezla.vocabulary.ui.CourseTopBarFlags
 import com.ezla.vocabulary.ui.Routes
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,13 +41,21 @@ import com.ezla.vocabulary.ui.Routes
 fun Menu(
     navController: NavHostController,
     route: String,
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    courseFlags: CourseTopBarFlags? = null,
 ) {
     var topMenuExpanded by remember { mutableStateOf(false) }
     val showSettings = route == Routes.Card
+    val showCourseFlags = route == Routes.Card && courseFlags != null
 
     CenterAlignedTopAppBar(
-        title = { Text("") },
+        title = {
+            if (showCourseFlags && courseFlags != null) {
+                CourseFlagsTitle(courseFlags)
+            } else {
+                Text("")
+            }
+        },
         navigationIcon = {
             Image(
                 painter = painterResource(id = R.drawable.header),
@@ -126,4 +140,39 @@ fun Menu(
 
         }
     )
+}
+
+@Composable
+private fun CourseFlagsTitle(flags: CourseTopBarFlags) {
+    val hasBase = flags.settingsFlag != null
+    val hasOverlay = flags.courseFlag != null
+    if (!hasBase && !hasOverlay) {
+        Text("")
+        return
+    }
+    Box(
+        modifier = Modifier
+            .height(40.dp)
+            .width(72.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        flags.settingsFlag?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.Unspecified,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+        flags.courseFlag?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(x = 12.dp, y = (-6).dp),
+                color = Color.Unspecified
+            )
+        }
+    }
 }
