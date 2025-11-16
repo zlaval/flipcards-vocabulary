@@ -2,7 +2,10 @@ package com.ezla.vocabulary.ui.course
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ezla.vocabulary.data.entity.FrequencyTier
+import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
+import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.Topic
 import com.ezla.vocabulary.data.entity.toSqlListLiteral
 import com.ezla.vocabulary.data.repository.HomeRepository
@@ -17,21 +20,29 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val DEFAULT_LANGUAGE_CODE = "en"
+enum class CourseStep {
+    Basics,
+    Details
+}
 
 data class LevelOption(val key: Level)
 
 data class CourseUiState(
     val isLoading: Boolean = true,
+    val step: CourseStep = CourseStep.Basics,
+    val languageOptions: List<LanguageEntity> = emptyList(),
+    val selectedLanguageCode: String? = null,
     val levelOptions: List<LevelOption> = emptyList(),
     val deckSizeOptions: List<Int> = listOf(5, 10, 15, 20),
     val selectedLevel: Level? = null,
-    val selectedDeckSize: Int = 10,
-    val selectedLanguageCode: String = DEFAULT_LANGUAGE_CODE,
+    val selectedDeckSize: Int? = null,
+    val frequencyOptions: List<FrequencyTier> = FrequencyTier.entries.toList(),
+    val selectedFrequency: FrequencyTier? = null,
+    val orderOptions: List<Order> = Order.entries.toList(),
+    val selectedOrder: Order? = null,
     val occupiedLevels: Set<Level> = emptySet(),
     val topicOptions: List<Topic> = Topic.entries.toList(),
     val selectedTopics: Set<Topic> = Topic.entries.toSet(),
-    val selectedChapters: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -46,6 +57,7 @@ class CourseViewModel @Inject constructor(
 
     init {
         observeCourses()
+        observeLanguages()
         loadInitialData()
     }
 
@@ -56,10 +68,8 @@ class CourseViewModel @Inject constructor(
                 state.copy(
                     isLoading = false,
                     levelOptions = Level.entries.map { LevelOption(it) },
-                    selectedDeckSize = state.selectedDeckSize,
                     topicOptions = availableTopics,
                     selectedTopics = availableTopics.toSet(),
-                    selectedChapters = emptySet(),
                 )
             }
         }
@@ -89,34 +99,70 @@ class CourseViewModel @Inject constructor(
         }
     }
 
-    fun onChapterToggled(chapter: String) {
+    fun onTopicsAllToggle(selectAll: Boolean) {
         _uiState.update { state ->
-            val current = state.selectedChapters.toMutableSet()
-            if (!current.add(chapter)) {
-                current.remove(chapter)
+            val updated = if (selectAll) {
+                state.topicOptions.toSet()
+            } else {
+                emptySet()
             }
-            state.copy(selectedChapters = current)
+            state.copy(selectedTopics = updated)
         }
     }
 
+    fun onLanguageSelected(code: String) {
+        val options = _uiState.value.languageOptions
+        if (options.any { it.code == code }) {
+            _uiState.update { it.copy(selectedLanguageCode = code) }
+        }
+    }
+
+    fun onFrequencySelected(tier: FrequencyTier) {
+        _uiState.update { it.copy(selectedFrequency = tier) }
+    }
+
+    fun onOrderSelected(order: Order) {
+        _uiState.update { it.copy(selectedOrder = order) }
+    }
+
+    fun onNextStep() {
+        val current = _uiState.value
+        if (!current.isBasicsValid()) return
+        _uiState.update { it.copy(step = CourseStep.Details) }
+    }
+
+    fun onBackStep() {
+        _uiState.update { it.copy(step = CourseStep.Basics) }
+    }
 
     fun onStartClick() {
         val currentState = _uiState.value
+        if (!currentState.isBasicsValid() || !currentState.isDetailsValid()) {
+            return
+        }
+        val languageCode = currentState.selectedLanguageCode ?: return
         val level = currentState.selectedLevel ?: return
         if (currentState.occupiedLevels.contains(level)) {
             return
         }
-        if (currentState.selectedTopics.isEmpty() || currentState.selectedChapters.isEmpty()) {
-            return
-        }
+        val deckSize = currentState.selectedDeckSize ?: return
+        val topics = currentState.selectedTopics
+        if (topics.isEmpty()) return
+        val sortedTopics = topics.sortedBy(Topic::ordinal)
+        val frequency = currentState.selectedFrequency ?: return
+        val order = currentState.selectedOrder ?: return
+        val activeTopic = sortedTopics.firstOrNull() ?: Topic.animal
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             runCatching {
                 repository.saveCourse(
+                    languageCode = languageCode,
                     level = level,
-                    deckSize = currentState.selectedDeckSize,
-                    topics = currentState.selectedTopics.map { it.name }.toSqlListLiteral(),
-                    chapters = currentState.selectedChapters.toSqlListLiteral(),
+                    deckSize = deckSize,
+                    topics = sortedTopics.map { it.name }.toSqlListLiteral(),
+                    order = order,
+                    frequencyTier = frequency,
+                    activeTopic = activeTopic,
                 )
             }.onSuccess {
                 _events.emit(CourseEvent.NavigateToCards)
@@ -144,9 +190,32 @@ class CourseViewModel @Inject constructor(
             }
         }
     }
+
+    private fun observeLanguages() {
+        viewModelScope.launch {
+            repository.observeAvailableLanguages().collect { languages ->
+                _uiState.update { state ->
+                    val selected = state.selectedLanguageCode?.takeIf { code ->
+                        languages.any { it.code == code }
+                    }
+                    state.copy(
+                        languageOptions = languages,
+                        selectedLanguageCode = selected
+                    )
+                }
+            }
+        }
+    }
+
+    private fun CourseUiState.isBasicsValid(): Boolean {
+        return selectedLanguageCode != null && selectedLevel != null && selectedDeckSize != null
+    }
+
+    private fun CourseUiState.isDetailsValid(): Boolean {
+        return selectedFrequency != null && selectedOrder != null && selectedTopics.isNotEmpty()
+    }
 }
 
 sealed interface CourseEvent {
     data object NavigateToCards : CourseEvent
 }
-

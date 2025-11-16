@@ -1,5 +1,8 @@
 package com.ezla.vocabulary.ui.course
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +27,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,13 +35,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ezla.vocabulary.R
+import com.ezla.vocabulary.data.entity.FrequencyTier
+import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
+import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.Topic
 
 @Composable
@@ -59,11 +69,16 @@ fun CourseRoute(
 
     CourseScreen(
         state = state,
+        onLanguageSelected = viewModel::onLanguageSelected,
         onLevelSelected = viewModel::onLevelSelected,
         onDeckSizeSelected = viewModel::onDeckSizeSelected,
+        onFrequencySelected = viewModel::onFrequencySelected,
+        onOrderSelected = viewModel::onOrderSelected,
         onTopicToggle = viewModel::onTopicToggled,
-        onChapterToggle = viewModel::onChapterToggled,
-        onStartClick = { viewModel.onStartClick() },
+        onTopicsAllToggle = viewModel::onTopicsAllToggle,
+        onNextClick = viewModel::onNextStep,
+        onBackClick = viewModel::onBackStep,
+        onStartClick = viewModel::onStartClick,
     )
 
 }
@@ -71,10 +86,15 @@ fun CourseRoute(
 @Composable
 fun CourseScreen(
     state: CourseUiState,
+    onLanguageSelected: (String) -> Unit,
     onLevelSelected: (Level) -> Unit,
     onDeckSizeSelected: (Int) -> Unit,
+    onFrequencySelected: (FrequencyTier) -> Unit,
+    onOrderSelected: (Order) -> Unit,
     onTopicToggle: (Topic) -> Unit,
-    onChapterToggle: (String) -> Unit,
+    onTopicsAllToggle: (Boolean) -> Unit,
+    onNextClick: () -> Unit,
+    onBackClick: () -> Unit,
     onStartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -89,99 +109,56 @@ fun CourseScreen(
         return
     }
 
-    val scrollState = rememberScrollState()
-    Box(
+    val canProceed = state.selectedLanguageCode != null
+            && state.selectedLevel != null
+            && state.selectedDeckSize != null
+            && state.languageOptions.isNotEmpty()
+
+    val canStart = canProceed
+            && state.selectedFrequency != null
+            && state.selectedOrder != null
+            && state.selectedTopics.isNotEmpty()
+
+    Column(
         modifier = modifier
             .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 32.dp)
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .weight(1f)
+                .fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState)
-            ) {
-                val filterListHeight = 220.dp
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    SelectionSection(
-                        title = stringResource(R.string.course_section_topics),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        ScrollableCheckboxList(
-                            items = state.topicOptions,
-                            isSelected = { option -> state.selectedTopics.contains(option) },
-                            label = { option -> option.displayName },
-                            onToggle = onTopicToggle,
-                            maxHeight = filterListHeight
-                        )
-                    }
+            when (state.step) {
+                CourseStep.Basics -> BasicsContent(
+                    state = state,
+                    onLanguageSelected = onLanguageSelected,
+                    onLevelSelected = onLevelSelected,
+                    onDeckSizeSelected = onDeckSizeSelected,
+                    modifier = Modifier.fillMaxSize()
+                )
 
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                SelectionSection(
-                    title = stringResource(R.string.course_section_level),
-                ) {
-                    if (state.levelOptions.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.course_levels_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        ButtonGrid(
-                            items = state.levelOptions,
-                            columns = 2,
-                            isEnabled = { option -> option.key !in state.occupiedLevels }
-                        ) { option, enabled, buttonModifier ->
-                            val isSelected = state.selectedLevel == option.key && enabled
-                            SelectableButton(
-                                text = option.key.name,
-                                selected = isSelected,
-                                onClick = { onLevelSelected(option.key) },
-                                modifier = buttonModifier,
-                                enabled = enabled
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                SelectionSection(title = stringResource(R.string.course_section_deck_size)) {
-                    ButtonGrid(
-                        items = state.deckSizeOptions,
-                        columns = state.deckSizeOptions.size.coerceAtLeast(1)
-                    ) { size, _, buttonModifier ->
-                        SelectableButton(
-                            text = size.toString(),
-                            selected = state.selectedDeckSize == size,
-                            onClick = { onDeckSizeSelected(size) },
-                            modifier = buttonModifier
-                        )
-                    }
-                }
-
+                CourseStep.Details -> DetailsContent(
+                    state = state,
+                    onFrequencySelected = onFrequencySelected,
+                    onOrderSelected = onOrderSelected,
+                    onTopicToggle = onTopicToggle,
+                    onTopicsAllToggle = onTopicsAllToggle,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
+        }
 
-            Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
+        if (state.step == CourseStep.Basics) {
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(8.dp),
-                onClick = onStartClick,
-                enabled = state.selectedLevel != null
-                        && state.selectedTopics.isNotEmpty()
-                        && state.selectedChapters.isNotEmpty()
+                onClick = onNextClick,
+                enabled = canProceed
             ) {
                 Text(
                     text = stringResource(R.string.course_button_next),
@@ -189,9 +166,264 @@ fun CourseScreen(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                OutlinedButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    onClick = onBackClick,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.course_button_back),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Button(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    onClick = onStartClick,
+                    enabled = canStart
+                ) {
+                    Text(
+                        text = stringResource(R.string.course_button_start),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
+}
 
+@Composable
+private fun BasicsContent(
+    state: CourseUiState,
+    onLanguageSelected: (String) -> Unit,
+    onLevelSelected: (Level) -> Unit,
+    onDeckSizeSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(32.dp)
+    ) {
+        SelectionSection(title = stringResource(R.string.course_section_language)) {
+            LanguageSelector(
+                languages = state.languageOptions,
+                selectedCode = state.selectedLanguageCode,
+                onLanguageSelected = onLanguageSelected
+            )
+        }
+
+        SelectionSection(
+            title = stringResource(R.string.course_section_level),
+        ) {
+            if (state.levelOptions.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.course_levels_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                ButtonGrid(
+                    items = state.levelOptions,
+                    columns = 2,
+                    isEnabled = { option -> option.key !in state.occupiedLevels }
+                ) { option, enabled, buttonModifier ->
+                    val isSelected = state.selectedLevel == option.key && enabled
+                    SelectableButton(
+                        text = option.key.name,
+                        selected = isSelected,
+                        onClick = { onLevelSelected(option.key) },
+                        modifier = buttonModifier,
+                        enabled = enabled
+                    )
+                }
+            }
+        }
+
+        SelectionSection(title = stringResource(R.string.course_section_deck_size)) {
+            ButtonGrid(
+                items = state.deckSizeOptions,
+                columns = state.deckSizeOptions.size.coerceAtLeast(1)
+            ) { size, _, buttonModifier ->
+                SelectableButton(
+                    text = size.toString(),
+                    selected = state.selectedDeckSize == size,
+                    onClick = { onDeckSizeSelected(size) },
+                    modifier = buttonModifier
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailsContent(
+    state: CourseUiState,
+    onFrequencySelected: (FrequencyTier) -> Unit,
+    onOrderSelected: (Order) -> Unit,
+    onTopicToggle: (Topic) -> Unit,
+    onTopicsAllToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    val filterListHeight = 220.dp
+    Column(
+        modifier = modifier
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(32.dp)
+    ) {
+        SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+            ButtonGrid(
+                items = state.frequencyOptions,
+                columns = 2
+            ) { tier, _, buttonModifier ->
+                SelectableButton(
+                    text = stringResource(tier.labelRes()),
+                    selected = state.selectedFrequency == tier,
+                    onClick = { onFrequencySelected(tier) },
+                    modifier = buttonModifier
+                )
+            }
+        }
+
+        SelectionSection(title = stringResource(R.string.course_section_order)) {
+            ButtonGrid(
+                items = state.orderOptions,
+                columns = 2
+            ) { order, _, buttonModifier ->
+                SelectableButton(
+                    text = stringResource(order.labelRes()),
+                    selected = state.selectedOrder == order,
+                    onClick = { onOrderSelected(order) },
+                    modifier = buttonModifier
+                )
+            }
+        }
+
+        SelectionSection(
+            title = stringResource(R.string.course_section_topics),
+            titleContent = {
+                val allSelected = state.topicOptions.isNotEmpty()
+                        && state.selectedTopics.size == state.topicOptions.size
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Checkbox(
+                        checked = allSelected,
+                        onCheckedChange = { onTopicsAllToggle(it) }
+                    )
+                    Text(
+                        text = stringResource(R.string.course_topics_all),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        ) {
+            ScrollableCheckboxList(
+                items = state.topicOptions,
+                isSelected = { option -> state.selectedTopics.contains(option) },
+                label = { option -> option.displayName },
+                onToggle = onTopicToggle,
+                maxHeight = filterListHeight
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageSelector(
+    languages: List<LanguageEntity>,
+    selectedCode: String?,
+    onLanguageSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (languages.isEmpty()) {
+        Text(
+            text = stringResource(R.string.course_languages_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp)
+    ) {
+        items(languages, key = { it.code }) { language ->
+            LanguageItem(
+                language = language,
+                selected = language.code == selectedCode,
+                onClick = { onLanguageSelected(language.code) },
+                modifier = Modifier
+                    .width(96.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageItem(
+    language: LanguageEntity,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(containerColor)
+            .border(
+                width = 1.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 16.dp, horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = language.toFlagEmoji(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = contentColor
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = language.name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = contentColor,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
 }
 
 @Composable
@@ -265,14 +497,24 @@ private fun FilterRow(
 private fun SelectionSection(
     title: String,
     modifier: Modifier = Modifier,
+    titleContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            if (titleContent != null) {
+                titleContent()
+            }
+        }
         Spacer(modifier = Modifier.height(12.dp))
         content()
     }
@@ -363,6 +605,25 @@ private fun SelectableButton(
             fontWeight = FontWeight.SemiBold,
             color = if (enabled) contentColor else disabledContent
         )
+    }
+}
+
+@StringRes
+private fun FrequencyTier.labelRes(): Int {
+    return when (this) {
+        FrequencyTier.CORE -> R.string.course_frequency_core
+        FrequencyTier.COMMON -> R.string.course_frequency_common
+        FrequencyTier.RARE -> R.string.course_frequency_rare
+        FrequencyTier.ALL -> R.string.course_frequency_all
+    }
+}
+
+@StringRes
+private fun Order.labelRes(): Int {
+    return when (this) {
+        Order.Frequency -> R.string.course_order_frequency
+        Order.Alphabetical -> R.string.course_order_alphabetical
+        Order.Topic -> R.string.course_order_topic
     }
 }
 

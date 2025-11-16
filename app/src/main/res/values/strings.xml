@@ -1,12 +1,26 @@
 ﻿<resources>
     <string name="app_name">Vocabulary</string>
+    <string name="course_section_language">Languages</string>
+    <string name="course_languages_empty">No languages are available right now.</string>
     <string name="course_section_level">Szint</string>
     <string name="course_levels_empty">Nincs elérhető szint</string>
     <string name="course_section_deck_size">Pakli mérete</string>
     <string name="course_section_topics">Témakörök</string>
     <string name="course_section_chapters">Fejezetek</string>
+    <string name="course_section_frequency">Frequency</string>
+    <string name="course_section_order">Order</string>
     <string name="course_filters_empty">Nincs választható szűrő</string>
-    <string name="course_button_next">Kezdés</string>
+    <string name="course_frequency_core">Core</string>
+    <string name="course_frequency_common">Common</string>
+    <string name="course_frequency_rare">Rare</string>
+    <string name="course_frequency_all">All</string>
+    <string name="course_order_frequency">Frequency</string>
+    <string name="course_order_alphabetical">Alphabetical</string>
+    <string name="course_order_topic">Topic</string>
+    <string name="course_topics_all">All</string>
+    <string name="course_button_next">Next</string>
+    <string name="course_button_back">Back</string>
+    <string name="course_button_start">Start</string>
     <string name="cards_indicator_skip">Már tudom</string>
     <string name="cards_indicator_put_back">Még tanulom</string>
     <string name="cards_indicator_learnt">Megtanultam</string>

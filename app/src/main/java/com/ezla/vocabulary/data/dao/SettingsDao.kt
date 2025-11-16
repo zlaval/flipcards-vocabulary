@@ -5,12 +5,16 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.ezla.vocabulary.data.entity.SettingsEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SettingsDao {
 
     @Query("SELECT COUNT(*) FROM settings")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM settings LIMIT 1")
+    fun observeSettings(): Flow<SettingsEntity?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: SettingsEntity)

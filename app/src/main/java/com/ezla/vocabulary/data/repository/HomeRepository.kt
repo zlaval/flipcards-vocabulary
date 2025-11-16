@@ -3,18 +3,25 @@ package com.ezla.vocabulary.data.repository
 import com.ezla.vocabulary.core.sortedByChapterOrder
 import com.ezla.vocabulary.data.dao.CourseDao
 import com.ezla.vocabulary.data.dao.DictionaryDao
+import com.ezla.vocabulary.data.dao.LanguageDao
 import com.ezla.vocabulary.data.dao.ProgressDao
 import com.ezla.vocabulary.data.dao.ProgressStatusHistoryRow
+import com.ezla.vocabulary.data.dao.SettingsDao
 import com.ezla.vocabulary.data.entity.CourseEntity
-import com.ezla.vocabulary.data.entity.DefaultCourseEntity
+import com.ezla.vocabulary.data.entity.FrequencyTier
+import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
+import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.ReviewStatus
+import com.ezla.vocabulary.data.entity.Topic
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 
 data class DailyStatusCount(
@@ -26,12 +33,16 @@ data class DailyStatusCount(
 interface HomeRepository {
     suspend fun findActiveCourse(): CourseEntity?
     fun observeCourses(): Flow<List<CourseEntity>>
+    fun observeAvailableLanguages(): Flow<List<LanguageEntity>>
     fun observeDailyStatusCounts(days: Int): Flow<List<DailyStatusCount>>
     suspend fun saveCourse(
+        languageCode: String,
         level: Level,
         deckSize: Int,
         topics: String,
-        chapters: String,
+        order: Order,
+        frequencyTier: FrequencyTier,
+        activeTopic: Topic,
     )
 
     suspend fun activateCourse(id: String)
@@ -47,6 +58,8 @@ class DefaultHomeRepository @Inject constructor(
     private val courseDao: CourseDao,
     private val progressDao: ProgressDao,
     private val dictionaryDao: DictionaryDao,
+    private val languageDao: LanguageDao,
+    private val settingsDao: SettingsDao,
 ) : HomeRepository {
 
 
@@ -56,6 +69,23 @@ class DefaultHomeRepository @Inject constructor(
 
     override fun observeCourses(): Flow<List<CourseEntity>> {
         return courseDao.observeAll()
+    }
+
+    override fun observeAvailableLanguages(): Flow<List<LanguageEntity>> {
+        return combine(
+            languageDao.observeActive(),
+            courseDao.observeAll(),
+            settingsDao.observeSettings()
+        ) { languages, courses, settings ->
+            val occupied = courses
+                .mapNotNull { it.languageCode.lowercase(Locale.ROOT) }
+                .toSet()
+            val settingsCode = settings?.language?.lowercase(Locale.ROOT)
+            languages.filter { language ->
+                val code = language.code.lowercase(Locale.ROOT)
+                code != settingsCode && code !in occupied
+            }
+        }
     }
 
     override fun observeDailyStatusCounts(days: Int): Flow<List<DailyStatusCount>> {
@@ -73,16 +103,22 @@ class DefaultHomeRepository @Inject constructor(
     }
 
     override suspend fun saveCourse(
+        languageCode: String,
         level: Level,
         deckSize: Int,
         topics: String,
-        chapters: String,
+        order: Order,
+        frequencyTier: FrequencyTier,
+        activeTopic: Topic,
     ) {
-        val course = courseDao.findByLevel(level) ?: DefaultCourseEntity
-        val target = course.copy(
+        val target = CourseEntity(
+            languageCode = languageCode,
             level = level,
-            deckSize = deckSize,
             topics = topics,
+            deckSize = deckSize,
+            order = order,
+            frequencyTier = frequencyTier,
+            activeTopic = activeTopic,
             active = true
         )
         courseDao.replaceActive(target)
