@@ -76,16 +76,12 @@ class DefaultHomeRepository @Inject constructor(
     override fun observeAvailableLanguages(): Flow<List<LanguageEntity>> {
         return combine(
             languageDao.observeActive(),
-            courseDao.observeAll(),
             settingsDao.observeSettings()
-        ) { languages, courses, settings ->
-            val occupied = courses
-                .mapNotNull { it.languageCode.lowercase(Locale.ROOT) }
-                .toSet()
+        ) { languages, settings ->
             val settingsCode = settings?.language?.lowercase(Locale.ROOT)
             languages.filter { language ->
                 val code = language.code.lowercase(Locale.ROOT)
-                code != settingsCode && code !in occupied
+                code != settingsCode
             }
         }
     }

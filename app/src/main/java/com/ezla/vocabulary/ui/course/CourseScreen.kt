@@ -47,6 +47,7 @@ import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.Topic
+import java.util.Locale
 
 @Composable
 fun CourseRoute(
@@ -228,6 +229,10 @@ private fun BasicsContent(
         SelectionSection(
             title = stringResource(R.string.course_section_level),
         ) {
+            val selectedLanguageKey = state.selectedLanguageCode?.lowercase(Locale.ROOT)
+            val occupiedLevels = selectedLanguageKey?.let { key ->
+                state.occupiedLevelsByLanguage[key].orEmpty()
+            }.orEmpty()
             if (state.levelOptions.isEmpty()) {
                 Text(
                     text = stringResource(R.string.course_levels_empty),
@@ -238,7 +243,9 @@ private fun BasicsContent(
                 ButtonGrid(
                     items = state.levelOptions,
                     columns = 2,
-                    isEnabled = { option -> option.key !in state.occupiedLevels }
+                    isEnabled = { option ->
+                        selectedLanguageKey != null && option.key !in occupiedLevels
+                    }
                 ) { option, enabled, buttonModifier ->
                     val isSelected = state.selectedLevel == option.key && enabled
                     SelectableButton(

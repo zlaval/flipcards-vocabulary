@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 enum class CourseStep {
     Basics,
@@ -40,7 +41,7 @@ data class CourseUiState(
     val selectedFrequency: FrequencyTier? = null,
     val orderOptions: List<Order> = Order.entries.toList(),
     val selectedOrder: Order? = null,
-    val occupiedLevels: Set<Level> = emptySet(),
+    val occupiedLevelsByLanguage: Map<String, Set<Level>> = emptyMap(),
     val topicOptions: List<Topic> = Topic.entries.toList(),
     val selectedTopics: Set<Topic> = Topic.entries.toSet(),
 )
@@ -77,11 +78,11 @@ class CourseViewModel @Inject constructor(
 
     fun onLevelSelected(level: Level) {
         _uiState.update { state ->
-            if (state.occupiedLevels.contains(level)) {
-                state
-            } else {
-                state.copy(selectedLevel = level)
-            }
+            val languageKey = state.selectedLanguageCode?.lowercase(Locale.ROOT)
+                ?: return@update state
+            val occupied = state.occupiedLevelsByLanguage[languageKey].orEmpty()
+            if (occupied.contains(level)) return@update state
+            state.copy(selectedLevel = level)
         }
     }
 
@@ -113,7 +114,15 @@ class CourseViewModel @Inject constructor(
     fun onLanguageSelected(code: String) {
         val options = _uiState.value.languageOptions
         if (options.any { it.code == code }) {
-            _uiState.update { it.copy(selectedLanguageCode = code) }
+            _uiState.update { state ->
+                val languageKey = code.lowercase(Locale.ROOT)
+                val occupied = state.occupiedLevelsByLanguage[languageKey].orEmpty()
+                val adjustedLevel = state.selectedLevel?.takeUnless { occupied.contains(it) }
+                state.copy(
+                    selectedLanguageCode = code,
+                    selectedLevel = adjustedLevel
+                )
+            }
         }
     }
 
@@ -142,7 +151,8 @@ class CourseViewModel @Inject constructor(
         }
         val languageCode = currentState.selectedLanguageCode ?: return
         val level = currentState.selectedLevel ?: return
-        if (currentState.occupiedLevels.contains(level)) {
+        val languageKey = languageCode.lowercase(Locale.ROOT)
+        if (currentState.occupiedLevelsByLanguage[languageKey].orEmpty().contains(level)) {
             return
         }
         val deckSize = currentState.selectedDeckSize ?: return
@@ -179,11 +189,21 @@ class CourseViewModel @Inject constructor(
     private fun observeCourses() {
         viewModelScope.launch {
             repository.observeCourses().collect { courses ->
-                val occupied = courses.map { entry -> entry.level }.toSet()
+                val occupied = courses
+                    .groupBy { entry -> entry.languageCode.lowercase(Locale.ROOT) }
+                    .mapValues { entry -> entry.value.map { it.level }.toSet() }
                 _uiState.update { state ->
-                    val adjustedSelection = state.selectedLevel?.takeIf { !occupied.contains(it) }
+                    val selectedLanguage = state.selectedLanguageCode?.lowercase(Locale.ROOT)
+                    val selectedLevel = state.selectedLevel
+                    val adjustedSelection = when {
+                        selectedLanguage == null || selectedLevel == null -> selectedLevel
+                        else -> {
+                            val occupiedLevels = occupied[selectedLanguage].orEmpty()
+                            selectedLevel.takeUnless { occupiedLevels.contains(it) }
+                        }
+                    }
                     state.copy(
-                        occupiedLevels = occupied,
+                        occupiedLevelsByLanguage = occupied,
                         selectedLevel = adjustedSelection
                     )
                 }
