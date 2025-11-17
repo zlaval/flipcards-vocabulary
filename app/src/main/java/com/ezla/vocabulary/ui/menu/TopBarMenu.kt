@@ -1,10 +1,13 @@
 package com.ezla.vocabulary.ui.menu
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Home
@@ -50,7 +53,7 @@ fun Menu(
 
     CenterAlignedTopAppBar(
         title = {
-            if (showCourseFlags && courseFlags != null) {
+            if (showCourseFlags) {
                 CourseFlagsTitle(courseFlags)
             } else {
                 Text("")
@@ -152,8 +155,10 @@ private fun CourseFlagsTitle(flags: CourseTopBarFlags) {
     }
     Box(
         modifier = Modifier
-            .height(40.dp)
-            .width(72.dp),
+            .height(30.dp)
+            .width(50.dp),
+           // .background(Color.Gray)
+           // .border(1.dp,Color.Gray, RoundedCornerShape(4.dp)),
         contentAlignment = Alignment.Center
     ) {
         flags.settingsFlag?.let {
@@ -162,6 +167,7 @@ private fun CourseFlagsTitle(flags: CourseTopBarFlags) {
                 style = MaterialTheme.typography.headlineSmall,
                 color = Color.Unspecified,
                 modifier = Modifier.align(Alignment.Center)
+                    .offset(x=(-8).dp,y = (3).dp)
             )
         }
         flags.courseFlag?.let {
@@ -170,7 +176,7 @@ private fun CourseFlagsTitle(flags: CourseTopBarFlags) {
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(x = 12.dp, y = (-6).dp),
+                    .offset(x = 8.dp, y = (-3).dp),
                 color = Color.Unspecified
             )
         }
