@@ -33,6 +33,7 @@ data class DailyStatusCount(
 interface HomeRepository {
     suspend fun findActiveCourse(): CourseEntity?
     fun observeCourses(): Flow<List<CourseEntity>>
+    fun observeLanguages(): Flow<List<LanguageEntity>>
     fun observeAvailableLanguages(): Flow<List<LanguageEntity>>
     fun observeSettingsLanguage(): Flow<LanguageEntity?>
     fun observeCourseLanguage(courseId: String?): Flow<LanguageEntity?>
@@ -71,6 +72,10 @@ class DefaultHomeRepository @Inject constructor(
 
     override fun observeCourses(): Flow<List<CourseEntity>> {
         return courseDao.observeAll()
+    }
+
+    override fun observeLanguages(): Flow<List<LanguageEntity>> {
+        return languageDao.observeAll()
     }
 
     override fun observeAvailableLanguages(): Flow<List<LanguageEntity>> {

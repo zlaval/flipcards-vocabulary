@@ -3,6 +3,7 @@ package com.ezla.vocabulary.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ezla.vocabulary.data.entity.CourseEntity
+import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.ReviewStatus
 import com.ezla.vocabulary.data.repository.DailyStatusCount
 import com.ezla.vocabulary.data.repository.HomeRepository
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 private const val HISTORY_DAYS = 7
 
@@ -34,6 +36,7 @@ data class HomeUiState(
     val isLoading: Boolean = true,
     val progress: List<HomeDailyProgress> = emptyList(),
     val courses: List<CourseEntity> = emptyList(),
+    val languages: Map<String, LanguageEntity> = emptyMap(),
 ) {
     val activeCurriculum: CourseEntity?
         get() = courses.firstOrNull { it.active }
@@ -57,13 +60,16 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 repository.observeDailyStatusCounts(HISTORY_DAYS),
-                repository.observeCourses()
-            ) { stats, courses ->
+                repository.observeCourses(),
+                repository.observeLanguages()
+            ) { stats, courses, languages ->
                 val chartData = stats.toChartData()
+                val languageMap = languages.associateBy { it.code.lowercase(Locale.ROOT) }
                 HomeUiState(
                     isLoading = false,
                     progress = chartData,
-                    courses = courses
+                    courses = courses,
+                    languages = languageMap
                 )
             }.collect { state ->
                 _uiState.value = state

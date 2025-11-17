@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ezla.vocabulary.R
 import com.ezla.vocabulary.data.entity.CourseEntity
+import com.ezla.vocabulary.data.entity.LanguageEntity
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -140,6 +141,9 @@ fun HomeScreen(
 
         HomeActionButtons(
             activeCurriculum = state.activeCurriculum,
+            activeLanguage = state.activeCurriculum?.languageCode
+                ?.lowercase(Locale.ROOT)
+                ?.let { code -> state.languages[code] },
             onContinueCourse = onContinueCourse,
             onNewCourse = onNewCourse
         )
@@ -188,26 +192,29 @@ fun HomeScreen(
                 }
 
                 else -> {
+                    val languageMap = state.languages
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
+                        val grouped = inactiveCourses
+                            .groupBy { it.languageCode.lowercase(Locale.ROOT) }
+                            .entries
+                            .sortedBy { entry ->
+                                languageMap[entry.key]?.name ?: entry.key
+                            }
                         itemsIndexed(
-                            inactiveCourses,
-                            key = { _, item -> item.id }) { index, course ->
-                            CourseListRow(
-                                course = course,
-                                onClick = { onCourseSelected(course) }
+                            grouped,
+                            key = { _, item -> item.key }
+                        ) { groupIndex, entry ->
+                            LanguageCourseGroup(
+                                language = languageMap[entry.key],
+                                courses = entry.value.sortedBy { it.level.name },
+                                onCourseSelected = onCourseSelected
                             )
-                            if (index < inactiveCourses.lastIndex) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                                        .height(1.dp)
-                                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-                                )
+                            if (groupIndex < grouped.lastIndex) {
+                                Spacer(modifier = Modifier.height(12.dp))
                             }
                         }
                     }
@@ -328,6 +335,7 @@ private fun HomeProgressChart(
 @Composable
 private fun HomeActionButtons(
     activeCurriculum: CourseEntity?,
+    activeLanguage: LanguageEntity?,
     onContinueCourse: () -> Unit,
     onNewCourse: () -> Unit,
 ) {
@@ -341,6 +349,7 @@ private fun HomeActionButtons(
             stringResource(id = R.string.home_button_continue_label, it.level)
         } ?: stringResource(id = R.string.home_button_new_course)
         if (activeCurriculum != null) {
+            val flag = activeLanguage?.toFlagEmoji()
             Button(
                 onClick = onContinueCourse,
                 modifier = Modifier
@@ -353,6 +362,13 @@ private fun HomeActionButtons(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
+                    if (flag != null) {
+                        Text(
+                            text = flag,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                    }
                     Text(
                         text = primaryLabel,
                         style = MaterialTheme.typography.titleMedium,
@@ -401,7 +417,57 @@ private fun HomeActionButtons(
 }
 
 @Composable
-private fun CourseListRow(
+private fun LanguageCourseGroup(
+    language: LanguageEntity?,
+    courses: List<CourseEntity>,
+    onCourseSelected: (CourseEntity) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            language?.toFlagEmoji()?.let { flag ->
+                Text(
+                    text = flag,
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+            Text(
+                text = language?.name ?: courses.firstOrNull()?.languageCode ?: "",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            courses.forEachIndexed { index, course ->
+                LanguageCourseRow(
+                    course = course,
+                    onClick = { onCourseSelected(course) }
+                )
+                if (index < courses.lastIndex) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp)
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageCourseRow(
     course: CourseEntity,
     onClick: () -> Unit,
 ) {
@@ -409,12 +475,12 @@ private fun CourseListRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .width(60.dp)
+                .width(72.dp)
                 .height(40.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .border(
@@ -433,6 +499,13 @@ private fun CourseListRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = "${course.level.name} - ${course.frequencyTier.name}",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.weight(1f))
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
             contentDescription = null,
