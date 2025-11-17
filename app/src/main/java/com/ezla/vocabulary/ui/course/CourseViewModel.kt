@@ -228,11 +228,14 @@ class CourseViewModel @Inject constructor(
     }
 
     private fun CourseUiState.isBasicsValid(): Boolean {
-        return selectedLanguageCode != null && selectedLevel != null && selectedDeckSize != null
+        return selectedLanguageCode != null
+                && selectedLevel != null
+                && selectedDeckSize != null
+                && selectedFrequency != null
     }
 
     private fun CourseUiState.isDetailsValid(): Boolean {
-        return selectedFrequency != null && selectedOrder != null && selectedTopics.isNotEmpty()
+        return selectedOrder != null && selectedTopics.isNotEmpty()
     }
 }
 

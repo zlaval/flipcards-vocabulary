@@ -95,7 +95,7 @@ fun CourseScreen(
     onLanguageSelected: (String) -> Unit,
     onLevelSelected: (Level) -> Unit,
     onDeckSizeSelected: (Int) -> Unit,
-    onFrequencySelected: (FrequencyTier) -> Unit,
+    onFrequencySelected: (FrequencyTier) -> Unit = {},
     onOrderSelected: (Order) -> Unit,
     onTopicToggle: (Topic) -> Unit,
     onTopicsAllToggle: (Boolean) -> Unit,
@@ -118,10 +118,10 @@ fun CourseScreen(
     val canProceed = state.selectedLanguageCode != null
             && state.selectedLevel != null
             && state.selectedDeckSize != null
+            && state.selectedFrequency != null
             && state.languageOptions.isNotEmpty()
 
     val canStart = canProceed
-            && state.selectedFrequency != null
             && state.selectedOrder != null
             && state.selectedTopics.isNotEmpty()
 
@@ -141,12 +141,12 @@ fun CourseScreen(
                     onLanguageSelected = onLanguageSelected,
                     onLevelSelected = onLevelSelected,
                     onDeckSizeSelected = onDeckSizeSelected,
+                    onFrequencySelected = onFrequencySelected,
                     modifier = Modifier.fillMaxSize()
                 )
 
                 CourseStep.Details -> DetailsContent(
                     state = state,
-                    onFrequencySelected = onFrequencySelected,
                     onOrderSelected = onOrderSelected,
                     onTopicToggle = onTopicToggle,
                     onTopicsAllToggle = onTopicsAllToggle,
@@ -215,6 +215,7 @@ private fun BasicsContent(
     onLanguageSelected: (String) -> Unit,
     onLevelSelected: (Level) -> Unit,
     onDeckSizeSelected: (Int) -> Unit,
+    onFrequencySelected: (FrequencyTier) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -277,25 +278,7 @@ private fun BasicsContent(
                 )
             }
         }
-    }
-}
 
-@Composable
-private fun DetailsContent(
-    state: CourseUiState,
-    onFrequencySelected: (FrequencyTier) -> Unit,
-    onOrderSelected: (Order) -> Unit,
-    onTopicToggle: (Topic) -> Unit,
-    onTopicsAllToggle: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val scrollState = rememberScrollState()
-    val filterListHeight = 220.dp
-    Column(
-        modifier = modifier
-            .verticalScroll(scrollState),
-        verticalArrangement = Arrangement.spacedBy(32.dp)
-    ) {
         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
             ButtonGrid(
                 items = state.frequencyOptions,
@@ -309,7 +292,24 @@ private fun DetailsContent(
                 )
             }
         }
+    }
+}
 
+@Composable
+private fun DetailsContent(
+    state: CourseUiState,
+    onOrderSelected: (Order) -> Unit,
+    onTopicToggle: (Topic) -> Unit,
+    onTopicsAllToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    val filterListHeight = 220.dp
+    Column(
+        modifier = modifier
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(32.dp)
+    ) {
         SelectionSection(title = stringResource(R.string.course_section_order)) {
             ButtonGrid(
                 items = state.orderOptions,
