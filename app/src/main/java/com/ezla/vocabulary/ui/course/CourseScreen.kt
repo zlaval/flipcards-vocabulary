@@ -12,20 +12,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -36,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -82,6 +90,7 @@ fun CourseRoute(
         onOrderSelected = viewModel::onOrderSelected,
         onTopicToggle = viewModel::onTopicToggled,
         onTopicsAllToggle = viewModel::onTopicsAllToggle,
+        onTopicMove = viewModel::onTopicMoved,
         onNextClick = viewModel::onNextStep,
         onBackClick = viewModel::onBackStep,
         onStartClick = viewModel::onStartClick,
@@ -99,6 +108,7 @@ fun CourseScreen(
     onOrderSelected: (Order) -> Unit,
     onTopicToggle: (Topic) -> Unit,
     onTopicsAllToggle: (Boolean) -> Unit,
+    onTopicMove: (Int, Int) -> Unit,
     onNextClick: () -> Unit,
     onBackClick: () -> Unit,
     onStartClick: () -> Unit,
@@ -150,6 +160,7 @@ fun CourseScreen(
                     onOrderSelected = onOrderSelected,
                     onTopicToggle = onTopicToggle,
                     onTopicsAllToggle = onTopicsAllToggle,
+                    onTopicMove = onTopicMove,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -301,10 +312,12 @@ private fun DetailsContent(
     onOrderSelected: (Order) -> Unit,
     onTopicToggle: (Topic) -> Unit,
     onTopicsAllToggle: (Boolean) -> Unit,
+    onTopicMove: (Int, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
-    val filterListHeight = 220.dp
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
     Column(
         modifier = modifier
             .verticalScroll(scrollState),
@@ -344,12 +357,110 @@ private fun DetailsContent(
                 }
             }
         ) {
-            ScrollableCheckboxList(
-                items = state.topicOptions,
-                isSelected = { option -> state.selectedTopics.contains(option) },
-                label = { option -> option.displayName },
+            ReorderableTopicList(
+                topics = state.topicOptions,
+                selectedTopics = state.selectedTopics,
                 onToggle = onTopicToggle,
+                onMove = onTopicMove,
                 maxHeight = filterListHeight
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReorderableTopicList(
+    topics: List<Topic>,
+    selectedTopics: Set<Topic>,
+    onToggle: (Topic) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+    maxHeight: Dp = 320.dp
+) {
+    if (topics.isEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = maxHeight),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = stringResource(R.string.course_filters_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+    val listState = rememberLazyListState()
+    val lastIndex = topics.lastIndex
+    LazyColumn(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = maxHeight, max = maxHeight),
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        itemsIndexed(
+            topics,
+            key = { _, item -> item.name }
+        ) { index, topic ->
+            TopicRow(
+                topic = topic,
+                selected = selectedTopics.contains(topic),
+                canMoveUp = index > 0,
+                canMoveDown = index < lastIndex,
+                onToggle = { onToggle(topic) },
+                onMoveUp = { onMove(index, index - 1) },
+                onMoveDown = { onMove(index, index + 1) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TopicRow(
+    topic: Topic,
+    selected: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onToggle: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Checkbox(
+            checked = selected,
+            onCheckedChange = { onToggle() }
+        )
+        Text(
+            text = topic.displayName,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(
+            onClick = onMoveUp,
+            enabled = canMoveUp
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowUpward,
+                contentDescription = stringResource(R.string.course_section_topics)
+            )
+        }
+        IconButton(
+            onClick = onMoveDown,
+            enabled = canMoveDown
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowDownward,
+                contentDescription = stringResource(R.string.course_section_topics)
             )
         }
     }

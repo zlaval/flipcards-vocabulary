@@ -64,7 +64,7 @@ class CourseViewModel @Inject constructor(
 
     private fun loadInitialData() {
         viewModelScope.launch {
-            val availableTopics = Topic.entries.toList()
+            val availableTopics = Topic.entries.sortedBy { it.displayName }
             _uiState.update { state ->
                 state.copy(
                     isLoading = false,
@@ -108,6 +108,19 @@ class CourseViewModel @Inject constructor(
                 emptySet()
             }
             state.copy(selectedTopics = updated)
+        }
+    }
+
+    fun onTopicMoved(fromIndex: Int, toIndex: Int) {
+        _uiState.update { state ->
+            if (fromIndex == toIndex) return@update state
+            if (fromIndex !in state.topicOptions.indices || toIndex !in state.topicOptions.indices) {
+                return@update state
+            }
+            val current = state.topicOptions.toMutableList()
+            val item = current.removeAt(fromIndex)
+            current.add(toIndex, item)
+            state.copy(topicOptions = current)
         }
     }
 
@@ -158,10 +171,10 @@ class CourseViewModel @Inject constructor(
         val deckSize = currentState.selectedDeckSize ?: return
         val topics = currentState.selectedTopics
         if (topics.isEmpty()) return
-        val sortedTopics = topics.sortedBy(Topic::ordinal)
+        val orderedTopics = currentState.topicOptions.filter { topics.contains(it) }
         val frequency = currentState.selectedFrequency ?: return
         val order = currentState.selectedOrder ?: return
-        val activeTopic = sortedTopics.firstOrNull() ?: Topic.animal
+        val activeTopic = orderedTopics.firstOrNull() ?: Topic.animal
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             runCatching {
@@ -169,7 +182,7 @@ class CourseViewModel @Inject constructor(
                     languageCode = languageCode,
                     level = level,
                     deckSize = deckSize,
-                    topics = sortedTopics.map { it.name }.toSqlListLiteral(),
+                    topics = orderedTopics.map { it.name }.toSqlListLiteral(),
                     order = order,
                     frequencyTier = frequency,
                     activeTopic = activeTopic,
