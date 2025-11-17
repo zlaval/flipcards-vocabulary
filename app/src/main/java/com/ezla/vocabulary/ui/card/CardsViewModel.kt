@@ -3,6 +3,7 @@ package com.ezla.vocabulary.ui.card
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ezla.vocabulary.data.domain.CardDTO
+import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.ReviewStatus
 import com.ezla.vocabulary.data.repository.CardRepository
 import com.ezla.vocabulary.data.repository.DeckLoadResult
@@ -29,6 +30,7 @@ data class CardsUiState(
     val isMemorizedVisible: Boolean = false,
     val isMemorizedLoading: Boolean = false,
     val memorizedError: String? = null,
+    val courseLevel: Level? = null,
 )
 
 @HiltViewModel
@@ -122,7 +124,8 @@ class CardsViewModel @Inject constructor(
                 memorizedWords = emptyList(),
                 isMemorizedVisible = false,
                 isMemorizedLoading = false,
-                memorizedError = null
+                memorizedError = null,
+                courseLevel = null
             )
             launchRequest(showSpinner = true) {
                 repository.refreshDeck().also { applyResult(it) }
@@ -234,6 +237,7 @@ class CardsViewModel @Inject constructor(
             isLoading = false,
             cards = merged,
             summary = result.summary,
+            courseLevel = result.level,
             error = null
         )
     }

@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.ui.card.CardsRoute
 import com.ezla.vocabulary.ui.course.CourseRoute
 import com.ezla.vocabulary.ui.home.HomeRoute
@@ -56,8 +57,12 @@ fun AppNav(
     val normalizedRoute = currentRoute?.substringBefore("?") ?: ""
     var showSettingsDialog by remember { mutableStateOf(false) }
     var cardsTopBarFlags by remember { mutableStateOf<CourseTopBarFlags?>(null) }
+    var courseTopBarLevel by remember { mutableStateOf<Level?>(null) }
     if (normalizedRoute != Routes.Card && cardsTopBarFlags != null) {
         cardsTopBarFlags = null
+    }
+    if (normalizedRoute != Routes.Course && normalizedRoute != Routes.Card && courseTopBarLevel != null) {
+        courseTopBarLevel = null
     }
 
     Scaffold(
@@ -66,7 +71,8 @@ fun AppNav(
                 navController = navController,
                 route = normalizedRoute,
                 onSettingsClick = { showSettingsDialog = true },
-                courseFlags = if (normalizedRoute == Routes.Card) cardsTopBarFlags else null
+                courseFlags = if (normalizedRoute == Routes.Card) cardsTopBarFlags else null,
+                courseLevel = if (normalizedRoute == Routes.Course || normalizedRoute == Routes.Card) courseTopBarLevel else null
             )
         }
     ) { paddingValues ->
@@ -102,7 +108,8 @@ fun AppNav(
                         navController.navigate(Routes.cardRoute()) {
                             launchSingleTop = true
                         }
-                    }
+                    },
+                    onLevelChanged = { courseTopBarLevel = it }
                 )
             }
             composable(
@@ -124,7 +131,8 @@ fun AppNav(
                     onSettingsSaved = {
                         showSettingsDialog = false
                     },
-                    onTopBarFlagsChanged = { cardsTopBarFlags = it }
+                    onTopBarFlagsChanged = { cardsTopBarFlags = it },
+                    onTopBarLevelChanged = { courseTopBarLevel = it }
                 )
             }
             composable(route = Routes.WordBank) {

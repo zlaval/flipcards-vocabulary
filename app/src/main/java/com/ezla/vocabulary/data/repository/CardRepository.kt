@@ -9,6 +9,7 @@ import com.ezla.vocabulary.data.dao.ProgressDao
 import com.ezla.vocabulary.data.domain.CardDTO
 import com.ezla.vocabulary.data.entity.CourseEntity
 import com.ezla.vocabulary.data.entity.DictionaryEntity
+import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.ProgressEntity
 import com.ezla.vocabulary.data.entity.ReviewStatus
 import com.ezla.vocabulary.data.entity.Topic
@@ -28,6 +29,7 @@ data class DeckLoadResult(
     val cards: List<CardDTO>,
     val summary: DeckSummary,
     val courseId: String,
+    val level: Level?,
 )
 
 interface CardRepository {
@@ -46,19 +48,19 @@ class DefaultCardRepository @Inject constructor(
 
     override suspend fun refreshDeck(): DeckLoadResult {
         val course = courseDao.findActive()
-            ?: return DeckLoadResult(emptyList(), DeckSummary(), "")
+            ?: return DeckLoadResult(emptyList(), DeckSummary(), "", null)
         return database.withTransaction {
             val deck = loadDeck(course, fillLearnDeck = true)
             val cards = toCards(deck)
             val summary = buildSummary(course)
-            DeckLoadResult(cards, summary, course.id)
+            DeckLoadResult(cards, summary, course.id, course.level)
         }
     }
 
     override suspend fun markProgress(progressId: String, status: ReviewStatus): DeckLoadResult {
         val progress = progressDao.findById(progressId) ?: return refreshDeck()
         val course = courseDao.findById(progress.courseId)
-            ?: return DeckLoadResult(emptyList(), DeckSummary(), "")
+            ?: return DeckLoadResult(emptyList(), DeckSummary(), "", null)
         return database.withTransaction {
             val originalStatus = progress.status
             val updated = when {
@@ -81,7 +83,7 @@ class DefaultCardRepository @Inject constructor(
             val deck = loadDeck(course, fillLearnDeck = originalStatus != ReviewStatus.REVIEW)
             val cards = toCards(deck)
             val summary = buildSummary(course)
-            DeckLoadResult(cards, summary, course.id)
+            DeckLoadResult(cards, summary, course.id, course.level)
         }
     }
 

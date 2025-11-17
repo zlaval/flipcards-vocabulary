@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.ezla.vocabulary.R
+import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.ui.CourseTopBarFlags
 import com.ezla.vocabulary.ui.Routes
 
@@ -46,6 +48,7 @@ fun Menu(
     route: String,
     onSettingsClick: () -> Unit = {},
     courseFlags: CourseTopBarFlags? = null,
+    courseLevel: Level? = null,
 ) {
     var topMenuExpanded by remember { mutableStateOf(false) }
     val showSettings = route == Routes.Card
@@ -71,6 +74,26 @@ fun Menu(
             titleContentColor = MaterialTheme.colorScheme.onPrimary
         ),
         actions = {
+            courseLevel?.let { level ->
+                Box(
+                    modifier = Modifier
+                        .height(28.dp)
+                        .offset(x = (-6).dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = level.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+            }
             IconButton(
                 onClick = { topMenuExpanded = true },
             ) {

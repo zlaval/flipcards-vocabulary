@@ -52,6 +52,7 @@ import java.util.Locale
 @Composable
 fun CourseRoute(
     onStart: () -> Unit = {},
+    onLevelChanged: (Level?) -> Unit = {},
     viewModel: CourseViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -65,6 +66,10 @@ fun CourseRoute(
                 }
             }
         }
+    }
+
+    LaunchedEffect(state.selectedLevel) {
+        onLevelChanged(state.selectedLevel)
     }
 
 

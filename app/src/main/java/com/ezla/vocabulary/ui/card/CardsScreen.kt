@@ -75,6 +75,7 @@ import com.ezla.vocabulary.ui.component.CardOrientation
 import com.ezla.vocabulary.ui.component.FlashCard
 import com.ezla.vocabulary.ui.component.FlipCard
 import com.ezla.vocabulary.ui.settings.SettingsDialog
+import com.ezla.vocabulary.data.entity.Level
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -88,6 +89,7 @@ fun CardsRoute(
     onSettingsDismiss: () -> Unit = {},
     onSettingsSaved: () -> Unit = {},
     onTopBarFlagsChanged: (CourseTopBarFlags?) -> Unit = {},
+    onTopBarLevelChanged: (Level?) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -114,6 +116,13 @@ fun CardsRoute(
     }
     DisposableEffect(Unit) {
         onDispose { onTopBarFlagsChanged(null) }
+    }
+
+    LaunchedEffect(state.courseLevel) {
+        onTopBarLevelChanged(state.courseLevel)
+    }
+    DisposableEffect(Unit) {
+        onDispose { onTopBarLevelChanged(null) }
     }
 
     CardsScreen(
