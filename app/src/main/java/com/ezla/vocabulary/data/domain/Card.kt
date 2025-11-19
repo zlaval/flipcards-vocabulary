@@ -6,7 +6,8 @@ import com.ezla.vocabulary.data.entity.ReviewStatus
 
 data class CardDTO(
     val progress: ProgressEntity,
-    var word: DictionaryEntity,
+    val frontWord: DictionaryEntity,
+    val backWord: DictionaryEntity,
 ) {
     fun isReview() = progress.status == ReviewStatus.REVIEW
 }

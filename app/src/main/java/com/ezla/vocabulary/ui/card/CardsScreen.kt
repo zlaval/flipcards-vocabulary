@@ -463,8 +463,8 @@ private fun MemorizedWordsDialog(
 
 @Composable
 private fun MemorizedWordItem(card: CardDTO) {
-    val lexeme = card.word.lexeme
-    val translation = card.word.lexeme
+    val lexeme = card.frontWord.lexeme
+    val translation = card.backWord.lexeme
     val isLexemeLong = lexeme.length > 16
     Column(
         modifier = Modifier
@@ -527,13 +527,13 @@ private fun CardDeck(
     val recycleSlideDistance = dismissTarget * 0.7f
     val putBackSettleDistance = with(density) { 28.dp.toPx() }
 
-    val offsetX = remember(topCard.word.lexemeCode) { Animatable(0f) }
-    val offsetY = remember(topCard.word.lexemeCode) { Animatable(0f) }
-    val scale = remember(topCard.word.lexemeCode) { Animatable(1f) }
-    val zIndex = remember(topCard.word.lexemeCode) { Animatable(1f) }
+    val offsetX = remember(topCard.progress.id) { Animatable(0f) }
+    val offsetY = remember(topCard.progress.id) { Animatable(0f) }
+    val scale = remember(topCard.progress.id) { Animatable(1f) }
+    val zIndex = remember(topCard.progress.id) { Animatable(1f) }
     var isAnimating by remember { mutableStateOf(false) }
 
-    val indicatorState by remember(topCard.word.lexemeCode) {
+    val indicatorState by remember(topCard.progress.id) {
         derivedStateOf {
             val x = offsetX.value
             val y = offsetY.value
@@ -569,7 +569,7 @@ private fun CardDeck(
             DeckBackgroundLayers(width = cardWidth, height = cardHeight)
             DeckBackground(deck = deck, width = cardWidth, height = cardHeight)
 
-            key(topCard.word.lexemeCode) {
+            key(topCard.progress.id) {
                 val indicatorLabel = indicatorState.labelRes?.let { resId -> stringResource(resId) }
                 FlipCard(
                     modifier = Modifier
@@ -583,7 +583,7 @@ private fun CardDeck(
                             rotationZ = (offsetX.value / 28f).coerceIn(-12f, 12f)
                         }
                         .zIndex(zIndex.value)
-                        .pointerInput(topCard.word.lexemeCode) {
+                        .pointerInput(topCard.progress.id) {
                             detectDragGestures(
                                 onDragStart = {
                                     if (isAnimating) return@detectDragGestures

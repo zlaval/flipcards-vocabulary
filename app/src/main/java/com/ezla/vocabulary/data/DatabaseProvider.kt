@@ -16,6 +16,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import jakarta.inject.Singleton
 import java.util.UUID
+import java.util.concurrent.Executors
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -31,6 +32,12 @@ object DatabaseProvider {
             AppDatabase::class.java,
             databaseName
         ).setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+            .setQueryCallback(
+                queryCallback = { sqlQuery, bindArgs ->
+                    println("SQL Query: $sqlQuery SQL Args: $bindArgs")
+                },
+                executor = Executors.newSingleThreadExecutor()
+            )
 
         if (!databaseFile.exists()) {
             builder.createFromAsset("databases/vocabulary.db")

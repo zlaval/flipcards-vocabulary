@@ -13,6 +13,9 @@ interface SettingsDao {
     @Query("SELECT COUNT(*) FROM settings")
     suspend fun count(): Int
 
+    @Query("SELECT language FROM settings LIMIT 1")
+    suspend fun getLanguageCode(): String?
+
     @Query("SELECT * FROM settings LIMIT 1")
     fun observeSettings(): Flow<SettingsEntity?>
 

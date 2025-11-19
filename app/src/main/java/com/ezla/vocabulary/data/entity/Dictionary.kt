@@ -192,6 +192,38 @@ enum class Topic(
     }
 }
 
+fun DictionaryEntity.toFrequencyTier(): FrequencyTier {
+    val score = frequency.coerceAtLeast(0)
+    return when (level) {
+        Level.A1 -> when {
+            score >= 9 -> FrequencyTier.CORE
+            score == 8 -> FrequencyTier.COMMON
+            else -> FrequencyTier.RARE
+        }
+        Level.A2 -> when {
+            score >= 7 -> FrequencyTier.CORE
+            score in 5..6 -> FrequencyTier.COMMON
+            else -> FrequencyTier.RARE
+        }
+        Level.B1 -> when {
+            score >= 6 -> FrequencyTier.CORE
+            score in 4..5 -> FrequencyTier.COMMON
+            else -> FrequencyTier.RARE
+        }
+        Level.B2 -> when {
+            score >= 5 -> FrequencyTier.CORE
+            score in 3..4 -> FrequencyTier.COMMON
+            else -> FrequencyTier.RARE
+        }
+        Level.C1, Level.C2 -> when {
+            score >= 3 -> FrequencyTier.CORE
+            score == 2 -> FrequencyTier.COMMON
+            else -> FrequencyTier.RARE
+        }
+    }
+}
+
+
 
 
 

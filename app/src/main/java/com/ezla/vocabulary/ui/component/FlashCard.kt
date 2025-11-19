@@ -56,13 +56,14 @@ fun FlashCard(
     indicatorAlpha: Float = 0f
 ) {
 
+    val topicWord = data.backWord
     val color = when {
         data.isReview() -> Color.DarkGray
-        else -> parseTopicColor(data.word.topic.colorLight)
+        else -> parseTopicColor(topicWord.topic.colorLight)
     }
     val icon = when {
         data.isReview() -> Icons.Filled.Memory
-        else -> data.word.topic.getIcon()
+        else -> topicWord.topic.getIcon()
     }
 
     Box(modifier = modifier) {
@@ -93,7 +94,7 @@ fun FlashCard(
                                 .background(Color.LightGray, RoundedCornerShape(4.dp))
                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                         ) {
-                            Text(text = data.word.level.name, color = Color.Black, fontSize = 14.sp)
+                            Text(text = topicWord.level.name, color = Color.Black, fontSize = 14.sp)
                         }
 
                     }
@@ -136,8 +137,8 @@ fun FlashCard(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     val text = when (orientation) {
-                        CardOrientation.FRONT -> data.word.lexeme
-                        CardOrientation.BACK -> data.word.lexeme
+                        CardOrientation.FRONT -> data.frontWord.lexeme
+                        CardOrientation.BACK -> data.backWord.lexeme
                     }
                     Text(
                         text = text,
@@ -149,7 +150,7 @@ fun FlashCard(
                         lineHeight = 40.sp
                     )
 
-                    val ipaText = data.word.ipa
+                    val ipaText = data.backWord.ipa
                     if (orientation == CardOrientation.BACK && ipaText?.isNotBlank() == true) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
