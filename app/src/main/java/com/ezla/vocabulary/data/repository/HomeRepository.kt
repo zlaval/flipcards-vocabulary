@@ -52,6 +52,8 @@ interface HomeRepository {
     suspend fun updateActiveCourse(
         deckSize: Int,
         topics: String,
+        order: Order,
+        frequencyTier: FrequencyTier,
     )
 
 }
@@ -164,11 +166,15 @@ class DefaultHomeRepository @Inject constructor(
     override suspend fun updateActiveCourse(
         deckSize: Int,
         topics: String,
+        order: Order,
+        frequencyTier: FrequencyTier,
     ) {
         val active = courseDao.findActive() ?: return
         val updated = active.copy(
             deckSize = deckSize,
             topics = topics,
+            order = order,
+            frequencyTier = frequencyTier,
         )
         courseDao.update(updated)
     }

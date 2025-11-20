@@ -35,6 +35,8 @@
     <string name="settings_cancel">Mégsem</string>
     <string name="settings_save">Mentés</string>
     <string name="settings_back">Vissza</string>
+    <string name="settings_tab_filters">Szűrők</string>
+    <string name="settings_tab_topics">Témakörök</string>
     <string name="settings_no_curriculum">Nem található aktív lecke.</string>
     <string name="cards_empty_title">Gratulálunk, minden kártyát megtanultál!</string>
     <string name="cards_empty_subtitle">Térj vissza később átismételni a szavakat.</string>
@@ -62,5 +64,7 @@
     <string name="settings_error_no_deck_size">Válassz pakliméretet</string>
     <string name="settings_error_topics_required">Válassz legalább egy témakört</string>
     <string name="settings_error_chapters_required">Válassz legalább egy fejezetet</string>
+    <string name="settings_error_frequency_required">Válassz gyakorisági szintet</string>
+    <string name="settings_error_order_required">Válassz sorrendet</string>
     <string name="settings_error_save_failed">Nem sikerült menteni</string>
 </resources>
