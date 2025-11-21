@@ -53,7 +53,8 @@ fun FlashCard(
     data: CardDTO,
     orientation: CardOrientation = CardOrientation.FRONT,
     indicatorLabel: String? = null,
-    indicatorAlpha: Float = 0f
+    indicatorAlpha: Float = 0f,
+    showIndicator: Boolean = true
 ) {
 
     val topicWord = data.backWord
@@ -98,7 +99,7 @@ fun FlashCard(
                         }
 
                     }
-                    if (!indicatorLabel.isNullOrBlank() && indicatorAlpha > 0f && !data.isReview()) {
+                    if (showIndicator && !indicatorLabel.isNullOrBlank() && indicatorAlpha > 0f && !data.isReview()) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.Center)

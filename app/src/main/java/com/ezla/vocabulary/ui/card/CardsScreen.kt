@@ -755,7 +755,8 @@ private fun CardDeck(
                             data = topCard,
                             orientation = CardOrientation.FRONT,
                             indicatorLabel = indicatorLabel,
-                            indicatorAlpha = indicatorState.alpha
+                            indicatorAlpha = indicatorState.alpha,
+                            showIndicator = !shouldAnimateArrival
                         )
                     },
                     back = {
@@ -763,7 +764,8 @@ private fun CardDeck(
                             data = topCard,
                             orientation = CardOrientation.BACK,
                             indicatorLabel = indicatorLabel,
-                            indicatorAlpha = indicatorState.alpha
+                            indicatorAlpha = indicatorState.alpha,
+                            showIndicator = !shouldAnimateArrival
                         )
                     }
                 )
