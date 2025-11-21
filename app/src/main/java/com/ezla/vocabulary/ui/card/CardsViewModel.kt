@@ -31,6 +31,7 @@ data class CardsUiState(
     val isMemorizedLoading: Boolean = false,
     val memorizedError: String? = null,
     val courseLevel: Level? = null,
+    val incomingCardIds: Set<String> = emptySet(),
 )
 
 @HiltViewModel
@@ -257,15 +258,29 @@ class CardsViewModel @Inject constructor(
         } else {
             emptyList()
         }
-        val merged = mergeDeck(baseline, result.cards)
+        val mergeResult = mergeDeck(baseline, result.cards)
+        val previousPending = _uiState.value.incomingCardIds
+            .filter { id -> mergeResult.cards.any { it.progress.id == id } }
+            .toSet()
+        val pendingArrivals = previousPending + mergeResult.newCardIds
         lastCourseId = resolvedCurriculumId
         courseIdForFlags.value = resolvedCurriculumId
         _uiState.value = _uiState.value.copy(
             isLoading = false,
-            cards = merged,
+            cards = mergeResult.cards,
             summary = result.summary,
             courseLevel = result.level,
-            error = null
+            error = null,
+            incomingCardIds = pendingArrivals
+        )
+    }
+
+
+    fun onCardArrivalHandled(cardId: String) {
+        val current = _uiState.value
+        if (!current.incomingCardIds.contains(cardId)) return
+        _uiState.value = current.copy(
+            incomingCardIds = current.incomingCardIds - cardId
         )
     }
 
@@ -273,21 +288,24 @@ class CardsViewModel @Inject constructor(
     private fun mergeDeck(
         old: List<CardDTO>,
         fresh: List<CardDTO>
-    ): List<CardDTO> {
-        if (old.isEmpty()) return fresh
+    ): DeckMergeResult {
+        if (old.isEmpty()) return DeckMergeResult(fresh, emptySet())
         val oldIds = old.map { it.progress.id }
         val freshMap = fresh.associateBy { it.progress.id }
         val reordered = oldIds.mapNotNull { freshMap[it] }
         val newCards = fresh.filterNot { it.progress.id in oldIds }
-        return buildList {
-            if (reordered.size > 2) {
-                addAll(reordered.take(2))
-                addAll(newCards)
-                addAll(reordered.drop(2))
-            } else {
-                addAll(reordered)
-                addAll(newCards)
-            }
+        val merged = buildList {
+            addAll(newCards)
+            addAll(reordered)
         }
+        return DeckMergeResult(
+            cards = merged,
+            newCardIds = newCards.map { it.progress.id }.toSet()
+        )
     }
+
+    private data class DeckMergeResult(
+        val cards: List<CardDTO>,
+        val newCardIds: Set<String>
+    )
 }

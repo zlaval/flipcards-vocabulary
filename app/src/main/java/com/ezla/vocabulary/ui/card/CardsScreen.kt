@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -139,6 +140,7 @@ fun CardsRoute(
         onMarkReview = viewModel::markAsReview,
         onMarkKnow = viewModel::markAsKnow,
         onReviewAnswer = viewModel::answerReview,
+        onCardArrivalHandled = viewModel::onCardArrivalHandled,
         onMemorizedClick = viewModel::onMemorizedTileClick,
         onMemorizedDismiss = viewModel::onMemorizedDismiss
     )
@@ -161,6 +163,7 @@ fun CardsScreen(
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
     onReviewAnswer: (String, Boolean) -> Unit,
+    onCardArrivalHandled: (String) -> Unit,
     onMemorizedClick: () -> Unit,
     onMemorizedDismiss: () -> Unit,
     modifier: Modifier = Modifier
@@ -199,6 +202,7 @@ fun CardsScreen(
                 onMarkReview = onMarkReview,
                 onMarkKnow = onMarkKnow,
                 onReviewAnswer = onReviewAnswer,
+                onCardArrivalHandled = onCardArrivalHandled,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -222,6 +226,7 @@ fun CardsScreen(
                 onMarkReview = onMarkReview,
                 onMarkKnow = onMarkKnow,
                 onReviewAnswer = onReviewAnswer,
+                onCardArrivalHandled = onCardArrivalHandled,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -247,6 +252,7 @@ private fun DeckContent(
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
     onReviewAnswer: (String, Boolean) -> Unit,
+    onCardArrivalHandled: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -277,7 +283,8 @@ private fun DeckContent(
                 onPutBack = onPutBack,
                 onMarkReview = onMarkReview,
                 onMarkKnow = onMarkKnow,
-                onReviewAnswer = onReviewAnswer
+                onReviewAnswer = onReviewAnswer,
+                onCardArrivalHandled = onCardArrivalHandled
             )
         }
     }
@@ -530,6 +537,7 @@ private fun CardDeck(
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
     onReviewAnswer: (String, Boolean) -> Unit,
+    onCardArrivalHandled: (String) -> Unit,
 ) {
     val topCard = deck.first()
     val scope = rememberCoroutineScope()
@@ -542,6 +550,7 @@ private fun CardDeck(
     val dismissTarget = with(density) { 420.dp.toPx() }
     val recycleSlideDistance = dismissTarget * 0.7f
     val putBackSettleDistance = with(density) { 28.dp.toPx() }
+    val arrivalDistance = with(density) { 480.dp.toPx() }
 
     val offsetX = remember(topCard.progress.id) { Animatable(0f) }
     val offsetY = remember(topCard.progress.id) { Animatable(0f) }
@@ -549,6 +558,23 @@ private fun CardDeck(
     val zIndex = remember(topCard.progress.id) { Animatable(1f) }
     var isAnimating by remember { mutableStateOf(false) }
     var selectionLocked by remember(topCard.progress.id) { mutableStateOf(false) }
+    val shouldAnimateArrival = state.incomingCardIds.contains(topCard.progress.id)
+
+    LaunchedEffect(topCard.progress.id, shouldAnimateArrival) {
+        if (shouldAnimateArrival) {
+            isAnimating = true
+            offsetX.snapTo(0f)
+            offsetY.snapTo(-arrivalDistance)
+            scale.snapTo(1f)
+            zIndex.snapTo(1f)
+            offsetY.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+            )
+            isAnimating = false
+            onCardArrivalHandled(topCard.progress.id)
+        }
+    }
 
     val indicatorState by remember(topCard.progress.id) {
         derivedStateOf {
