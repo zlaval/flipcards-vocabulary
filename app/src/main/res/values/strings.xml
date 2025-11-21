@@ -67,4 +67,12 @@
     <string name="settings_error_frequency_required">Válassz gyakorisági szintet</string>
     <string name="settings_error_order_required">Válassz sorrendet</string>
     <string name="settings_error_save_failed">Nem sikerült menteni</string>
+    <string name="menu_profile">Profile</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_language_label">Native language</string>
+    <string name="profile_languages_empty">No languages available.</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_error_language_required">Select a language</string>
+    <string name="profile_error_save_failed">Failed to save changes</string>
 </resources>

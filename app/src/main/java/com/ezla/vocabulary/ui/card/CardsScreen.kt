@@ -88,6 +88,7 @@ fun CardsRoute(
     showSettingsDialog: Boolean = false,
     onSettingsDismiss: () -> Unit = {},
     onSettingsSaved: () -> Unit = {},
+    profileRefreshTrigger: Int = 0,
     onTopBarFlagsChanged: (CourseTopBarFlags?) -> Unit = {},
     onTopBarLevelChanged: (Level?) -> Unit = {},
 ) {
@@ -123,6 +124,12 @@ fun CardsRoute(
     }
     DisposableEffect(Unit) {
         onDispose { onTopBarLevelChanged(null) }
+    }
+
+    LaunchedEffect(profileRefreshTrigger) {
+        if (profileRefreshTrigger > 0) {
+            viewModel.refreshDeck()
+        }
     }
 
     CardsScreen(

@@ -13,6 +13,7 @@ import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.ReviewStatus
+import com.ezla.vocabulary.data.entity.SettingsEntity
 import com.ezla.vocabulary.data.entity.Topic
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -38,6 +39,7 @@ interface HomeRepository {
     fun observeSettingsLanguage(): Flow<LanguageEntity?>
     fun observeCourseLanguage(courseId: String?): Flow<LanguageEntity?>
     fun observeDailyStatusCounts(days: Int): Flow<List<DailyStatusCount>>
+    suspend fun updateSettingsLanguage(languageCode: String)
     suspend fun saveCourse(
         languageCode: String,
         level: Level,
@@ -177,6 +179,17 @@ class DefaultHomeRepository @Inject constructor(
             frequencyTier = frequencyTier,
         )
         courseDao.update(updated)
+    }
+
+    override suspend fun updateSettingsLanguage(languageCode: String) {
+        val normalized = languageCode.lowercase(Locale.ROOT)
+        val current = settingsDao.getSettings()
+        if (current == null) {
+            settingsDao.insert(SettingsEntity(language = normalized))
+        } else {
+            val updated = current.copy(language = normalized)
+            settingsDao.update(updated)
+        }
     }
 
 }

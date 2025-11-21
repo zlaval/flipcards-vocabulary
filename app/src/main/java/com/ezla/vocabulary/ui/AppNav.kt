@@ -21,6 +21,7 @@ import com.ezla.vocabulary.ui.card.CardsRoute
 import com.ezla.vocabulary.ui.course.CourseRoute
 import com.ezla.vocabulary.ui.home.HomeRoute
 import com.ezla.vocabulary.ui.menu.Menu
+import com.ezla.vocabulary.ui.profile.ProfileDialog
 import com.ezla.vocabulary.ui.wordbank.WordBankRoute
 
 data class CourseTopBarFlags(
@@ -58,6 +59,8 @@ fun AppNav(
     var showSettingsDialog by remember { mutableStateOf(false) }
     var cardsTopBarFlags by remember { mutableStateOf<CourseTopBarFlags?>(null) }
     var courseTopBarLevel by remember { mutableStateOf<Level?>(null) }
+    var showProfileDialog by remember { mutableStateOf(false) }
+    var profileRefreshTrigger by remember { mutableStateOf(0) }
     if (normalizedRoute != Routes.Card && cardsTopBarFlags != null) {
         cardsTopBarFlags = null
     }
@@ -71,11 +74,22 @@ fun AppNav(
                 navController = navController,
                 route = normalizedRoute,
                 onSettingsClick = { showSettingsDialog = true },
+                onProfileClick = { showProfileDialog = true },
                 courseFlags = if (normalizedRoute == Routes.Card) cardsTopBarFlags else null,
                 courseLevel = if (normalizedRoute == Routes.Course || normalizedRoute == Routes.Card) courseTopBarLevel else null
             )
         }
     ) { paddingValues ->
+        if (showProfileDialog) {
+            ProfileDialog(
+                onDismiss = { showProfileDialog = false },
+                onSaved = {
+                    showProfileDialog = false
+                    profileRefreshTrigger++
+                }
+            )
+        }
+
         NavHost(
             navController = navController,
             startDestination = Routes.Home,
@@ -131,6 +145,7 @@ fun AppNav(
                     onSettingsSaved = {
                         showSettingsDialog = false
                     },
+                    profileRefreshTrigger = profileRefreshTrigger,
                     onTopBarFlagsChanged = { cardsTopBarFlags = it },
                     onTopBarLevelChanged = { courseTopBarLevel = it }
                 )

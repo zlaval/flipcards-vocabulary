@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -47,6 +48,7 @@ fun Menu(
     navController: NavHostController,
     route: String,
     onSettingsClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     courseFlags: CourseTopBarFlags? = null,
     courseLevel: Level? = null,
 ) {
@@ -144,6 +146,21 @@ fun Menu(
                     )
                 }
 
+                DropdownMenuItem(
+                    text = {
+                        Text(text = stringResource(id = R.string.menu_profile))
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Person,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        topMenuExpanded = false
+                        onProfileClick()
+                    }
+                )
 
                 HorizontalDivider()
 

@@ -500,7 +500,7 @@ private fun LanguageCourseRow(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = "${course.level.name} - ${course.frequencyTier.name}",
+            text = course.frequencyTier.name,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
