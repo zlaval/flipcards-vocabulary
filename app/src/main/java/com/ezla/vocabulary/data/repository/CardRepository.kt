@@ -20,6 +20,7 @@ import com.ezla.vocabulary.data.entity.resolveStatusTimestamp
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.time.Instant
+import java.util.Locale
 
 data class DeckSummary(
     val remaining: Int = 0,
@@ -34,10 +35,13 @@ data class DeckLoadResult(
     val level: Level?,
 )
 
+private const val MULTIPLE_CHOICE_COUNT = 3
+
 interface CardRepository {
     suspend fun refreshDeck(): DeckLoadResult
     suspend fun markProgress(progressId: String, status: ReviewStatus): DeckLoadResult
     suspend fun loadMemorized(courseId: String? = null): List<CardDTO>
+    suspend fun answerReviewCard(progressId: String, isCorrect: Boolean): DeckLoadResult
 }
 
 @Singleton
@@ -86,6 +90,21 @@ class DefaultCardRepository @Inject constructor(
             }
             progressDao.update(updated)
             val deck = loadDeck(course, fillLearnDeck = originalStatus != ReviewStatus.REVIEW)
+            val cards = toCards(deck, course.languageCode, settingsLanguage)
+            val summary = buildSummary(course)
+            DeckLoadResult(cards, summary, course.id, course.level)
+        }
+    }
+
+    override suspend fun answerReviewCard(progressId: String, isCorrect: Boolean): DeckLoadResult {
+        val progress = progressDao.findById(progressId) ?: return refreshDeck()
+        val course = courseDao.findById(progress.courseId)
+            ?: return DeckLoadResult(emptyList(), DeckSummary(), "", null)
+        return database.withTransaction {
+            val settingsLanguage = resolveSettingsLanguage()
+            val updated = progress.nextReview(isCorrect)
+            progressDao.update(updated)
+            val deck = loadDeck(course, fillLearnDeck = progress.status != ReviewStatus.REVIEW)
             val cards = toCards(deck, course.languageCode, settingsLanguage)
             val summary = buildSummary(course)
             DeckLoadResult(cards, summary, course.id, course.level)
@@ -199,12 +218,73 @@ class DefaultCardRepository @Inject constructor(
                 entries.firstOrNull { it.languageCode == lang }
             } ?: backWord
 
+            val multipleChoiceOptions = if (progress.status == ReviewStatus.REVIEW) {
+                buildMultipleChoiceOptions(backWord)
+            } else {
+                emptyList()
+            }
             CardDTO(
                 progress = progress,
                 frontWord = frontWord,
-                backWord = backWord
+                backWord = backWord,
+                choices = multipleChoiceOptions
             )
         }
+    }
+
+    private suspend fun buildMultipleChoiceOptions(backWord: DictionaryEntity): List<String> {
+        val desired = MULTIPLE_CHOICE_COUNT
+        val sanitized = mutableListOf<String>()
+        fun append(entries: List<String>) {
+            entries.forEach { candidate ->
+                if (!candidate.equals(backWord.lexeme, ignoreCase = true)
+                    && sanitized.none { it.equals(candidate, ignoreCase = true) }
+                ) {
+                    sanitized.add(candidate)
+                }
+                if (sanitized.size >= desired) return
+            }
+        }
+
+        val normalized = backWord.lexeme.lowercase(Locale.ROOT).trim()
+        val prefixTwo = normalized.take(2).takeIf { it.length == 2 }
+        val prefixOne = normalized.take(1).takeIf { it.isNotBlank() }
+        val baseLimit = desired * 4
+
+        prefixTwo?.let {
+            append(
+                dictionaryDao.pickLexemesByPrefix(
+                    languageCode = backWord.languageCode,
+                    prefix = it,
+                    excludeLexemeCode = backWord.lexemeCode,
+                    limit = baseLimit
+                )
+            )
+        }
+
+        if (sanitized.size < desired) {
+            prefixOne?.let {
+                append(
+                    dictionaryDao.pickLexemesByPrefix(
+                        languageCode = backWord.languageCode,
+                        prefix = it,
+                        excludeLexemeCode = backWord.lexemeCode,
+                        limit = baseLimit
+                    )
+                )
+            }
+        }
+
+        if (sanitized.size < desired) {
+            append(
+                dictionaryDao.pickRandomLexemes(
+                    languageCode = backWord.languageCode,
+                    limit = desired * 6
+                )
+            )
+        }
+
+        return sanitized.take(desired)
     }
 
     private suspend fun buildSummary(course: CourseEntity): DeckSummary {

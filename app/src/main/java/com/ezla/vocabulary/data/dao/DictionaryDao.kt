@@ -40,6 +40,38 @@ interface DictionaryDao {
 
     @Query(
         """
+        SELECT lexeme
+        FROM dictionary
+        WHERE language_code = :languageCode
+          AND lexeme_code != :excludeLexemeCode
+          AND LOWER(lexeme) LIKE LOWER(:prefix) || '%'
+        ORDER BY RANDOM()
+        LIMIT :limit
+        """
+    )
+    suspend fun pickLexemesByPrefix(
+        languageCode: String,
+        prefix: String,
+        excludeLexemeCode: String,
+        limit: Int
+    ): List<String>
+
+    @Query(
+        """
+        SELECT lexeme
+        FROM dictionary
+        WHERE language_code = :languageCode
+        ORDER BY RANDOM()
+        LIMIT :limit
+        """
+    )
+    suspend fun pickRandomLexemes(
+        languageCode: String,
+        limit: Int
+    ): List<String>
+
+    @Query(
+        """
         SELECT d.*
         FROM dictionary d
         WHERE d.level = :level

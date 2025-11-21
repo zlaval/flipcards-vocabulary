@@ -100,6 +100,33 @@ class CardsViewModel @Inject constructor(
         mark(progressId, ReviewStatus.KNOW)
     }
 
+    fun answerReview(progressId: String, isCorrect: Boolean) {
+        if (inFlightJob?.isActive == true) return
+        val current = _uiState.value
+        val baseline = current.cards.filterNot { it.progress.id == progressId }
+        if (baseline.size == current.cards.size) {
+            return
+        }
+        _uiState.value = current.copy(
+            cards = baseline,
+            isLoading = baseline.isEmpty(),
+            error = null
+        )
+        inFlightJob = viewModelScope.launch {
+            runCatching {
+                repository.answerReviewCard(progressId, isCorrect)
+            }.onSuccess { result ->
+                applyResult(result)
+            }.onFailure { throwable ->
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = throwable.message ?: "Unknown error"
+                )
+            }
+            inFlightJob = null
+        }
+    }
+
     fun refreshDeck() {
         launchRequest(showSpinner = uiState.value.cards.isEmpty()) {
             repository.refreshDeck().also { applyResult(it) }

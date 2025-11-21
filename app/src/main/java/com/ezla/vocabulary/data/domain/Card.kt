@@ -8,6 +8,7 @@ data class CardDTO(
     val progress: ProgressEntity,
     val frontWord: DictionaryEntity,
     val backWord: DictionaryEntity,
+    val choices: List<String> = emptyList(),
 ) {
     fun isReview() = progress.status == ReviewStatus.REVIEW
 }

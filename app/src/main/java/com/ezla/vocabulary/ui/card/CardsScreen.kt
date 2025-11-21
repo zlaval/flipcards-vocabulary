@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -137,6 +138,7 @@ fun CardsRoute(
         onPutBack = viewModel::putBack,
         onMarkReview = viewModel::markAsReview,
         onMarkKnow = viewModel::markAsKnow,
+        onReviewAnswer = viewModel::answerReview,
         onMemorizedClick = viewModel::onMemorizedTileClick,
         onMemorizedDismiss = viewModel::onMemorizedDismiss
     )
@@ -158,6 +160,7 @@ fun CardsScreen(
     onPutBack: (String) -> Unit,
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
+    onReviewAnswer: (String, Boolean) -> Unit,
     onMemorizedClick: () -> Unit,
     onMemorizedDismiss: () -> Unit,
     modifier: Modifier = Modifier
@@ -195,6 +198,7 @@ fun CardsScreen(
                 onPutBack = onPutBack,
                 onMarkReview = onMarkReview,
                 onMarkKnow = onMarkKnow,
+                onReviewAnswer = onReviewAnswer,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -217,6 +221,7 @@ fun CardsScreen(
                 onPutBack = onPutBack,
                 onMarkReview = onMarkReview,
                 onMarkKnow = onMarkKnow,
+                onReviewAnswer = onReviewAnswer,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -241,6 +246,7 @@ private fun DeckContent(
     onPutBack: (String) -> Unit,
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
+    onReviewAnswer: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -270,7 +276,8 @@ private fun DeckContent(
                 state = state,
                 onPutBack = onPutBack,
                 onMarkReview = onMarkReview,
-                onMarkKnow = onMarkKnow
+                onMarkKnow = onMarkKnow,
+                onReviewAnswer = onReviewAnswer
             )
         }
     }
@@ -522,12 +529,14 @@ private fun CardDeck(
     onPutBack: (String) -> Unit,
     onMarkReview: (String) -> Unit,
     onMarkKnow: (String) -> Unit,
+    onReviewAnswer: (String, Boolean) -> Unit,
 ) {
     val topCard = deck.first()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val cardWidth = 350.dp
     val cardHeight = 270.dp
+    val isReviewCard = topCard.isReview()
 
     val dismissThreshold = with(density) { 20.dp.toPx() }
     val dismissTarget = with(density) { 420.dp.toPx() }
@@ -539,9 +548,13 @@ private fun CardDeck(
     val scale = remember(topCard.progress.id) { Animatable(1f) }
     val zIndex = remember(topCard.progress.id) { Animatable(1f) }
     var isAnimating by remember { mutableStateOf(false) }
+    var selectionLocked by remember(topCard.progress.id) { mutableStateOf(false) }
 
     val indicatorState by remember(topCard.progress.id) {
         derivedStateOf {
+            if (topCard.isReview()) {
+                return@derivedStateOf Indicator(null, 0f)
+            }
             val x = offsetX.value
             val y = offsetY.value
             val absX = abs(x)
@@ -578,120 +591,103 @@ private fun CardDeck(
 
             key(topCard.progress.id) {
                 val indicatorLabel = indicatorState.labelRes?.let { resId -> stringResource(resId) }
-                FlipCard(
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .height(cardHeight)
-                        .graphicsLayer {
-                            translationX = offsetX.value
-                            translationY = offsetY.value
-                            scaleX = scale.value
-                            scaleY = scale.value
-                            rotationZ = (offsetX.value / 28f).coerceIn(-12f, 12f)
-                        }
-                        .zIndex(zIndex.value)
-                        .pointerInput(topCard.progress.id) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    if (isAnimating) return@detectDragGestures
+                var cardModifier = Modifier
+                    .width(cardWidth)
+                    .height(cardHeight)
+                    .graphicsLayer {
+                        translationX = offsetX.value
+                        translationY = offsetY.value
+                        scaleX = scale.value
+                        scaleY = scale.value
+                        rotationZ = (offsetX.value / 28f).coerceIn(-12f, 12f)
+                    }
+                    .zIndex(zIndex.value)
+                if (!isReviewCard) {
+                    cardModifier = cardModifier.pointerInput(topCard.progress.id) {
+                        detectDragGestures(
+                            onDragStart = {
+                                if (isAnimating) return@detectDragGestures
+                                scope.launch {
+                                    zIndex.stop()
+                                    zIndex.snapTo(1f)
+                                }
+                            },
+                            onDrag = { _, dragAmount ->
+                                if (isAnimating) return@detectDragGestures
+                                val currentX = offsetX.value
+                                val currentY = offsetY.value
+                                scope.launch {
+                                    offsetX.stop()
+                                    offsetY.stop()
+                                    zIndex.stop()
+                                    scale.stop()
+                                    offsetX.snapTo(currentX + dragAmount.x)
+                                    offsetY.snapTo(currentY + dragAmount.y)
+                                    scale.snapTo(1f)
+                                    zIndex.snapTo(1f)
+                                }
+                            },
+                            onDragEnd = {
+                                if (isAnimating) return@detectDragGestures
+                                val currentX = offsetX.value
+                                val currentY = offsetY.value
+                                val shouldDismissLeft = currentX <= -dismissThreshold
+                                val shouldDismissUp = currentY <= -dismissThreshold
+                                val shouldDismissRight = currentX >= dismissThreshold
+                                val shouldDismissDown = currentY >= dismissThreshold
+                                val hasDismissAction =
+                                    shouldDismissLeft || shouldDismissUp || shouldDismissRight || shouldDismissDown
+                                if (hasDismissAction) {
+                                    isAnimating = true
+                                    val removeCard = shouldDismissRight || shouldDismissDown
                                     scope.launch {
-                                        zIndex.stop()
-                                        zIndex.snapTo(1f)
-                                    }
-                                },
-                                onDrag = { _, dragAmount ->
-                                    if (isAnimating) return@detectDragGestures
-                                    val currentX = offsetX.value
-                                    val currentY = offsetY.value
-                                    scope.launch {
-                                        offsetX.stop()
-                                        offsetY.stop()
-                                        zIndex.stop()
-                                        scale.stop()
-                                        offsetX.snapTo(currentX + dragAmount.x)
-                                        offsetY.snapTo(currentY + dragAmount.y)
-                                        scale.snapTo(1f)
-                                        zIndex.snapTo(1f)
-                                    }
-                                },
-                                onDragEnd = {
-                                    if (isAnimating) return@detectDragGestures
-                                    val currentX = offsetX.value
-                                    val currentY = offsetY.value
-                                    val shouldDismissLeft = currentX <= -dismissThreshold
-                                    val shouldDismissUp = currentY <= -dismissThreshold
-                                    val shouldDismissRight = currentX >= dismissThreshold
-                                    val shouldDismissDown = currentY >= dismissThreshold
-                                    val hasDismissAction =
-                                        shouldDismissLeft || shouldDismissUp || shouldDismissRight || shouldDismissDown
-                                    if (hasDismissAction) {
-                                        isAnimating = true
-                                        val removeCard = shouldDismissRight || shouldDismissDown
-                                        scope.launch {
-                                            try {
-                                                if (removeCard) {
-                                                    val targetX = when {
-                                                        shouldDismissRight -> dismissTarget
-                                                        shouldDismissLeft -> -dismissTarget
-                                                        else -> currentX
-                                                    }
-                                                    val targetY = when {
-                                                        shouldDismissDown -> dismissTarget
-                                                        shouldDismissUp -> -dismissTarget
-                                                        else -> currentY
-                                                    }
-                                                    animateOffsets(
-                                                        offsetX,
-                                                        offsetY,
-                                                        targetX,
-                                                        targetY
-                                                    )
-                                                    when {
-                                                        shouldDismissRight -> onMarkReview(topCard.progress.id)
-                                                        shouldDismissDown -> onMarkKnow(topCard.progress.id)
-                                                    }
-                                                } else {
-                                                    val targetX =
-                                                        if (shouldDismissLeft) -recycleSlideDistance else currentX
-                                                    val targetY =
-                                                        if (shouldDismissUp) -recycleSlideDistance else currentY
-                                                    animatePutBack(
-                                                        offsetX = offsetX,
-                                                        offsetY = offsetY,
-                                                        scale = scale,
-                                                        zIndex = zIndex,
-                                                        slideOutX = targetX,
-                                                        slideOutY = targetY,
-                                                        settleOffsetY = putBackSettleDistance
-                                                    )
-                                                    onPutBack(topCard.progress.id)
+                                        try {
+                                            if (removeCard) {
+                                                val targetX = when {
+                                                    shouldDismissRight -> dismissTarget
+                                                    shouldDismissLeft -> -dismissTarget
+                                                    else -> currentX
                                                 }
-                                                offsetX.snapTo(0f)
-                                                offsetY.snapTo(0f)
-                                                scale.snapTo(1f)
-                                                zIndex.snapTo(1f)
-                                            } finally {
-                                                isAnimating = false
-                                            }
-                                        }
-                                    } else {
-                                        isAnimating = true
-                                        scope.launch {
-                                            try {
-                                                animateCardReturnToCenter(
+                                                val targetY = when {
+                                                    shouldDismissDown -> dismissTarget
+                                                    shouldDismissUp -> -dismissTarget
+                                                    else -> currentY
+                                                }
+                                                animateOffsets(
                                                     offsetX,
                                                     offsetY,
-                                                    scale,
-                                                    zIndex
+                                                    targetX,
+                                                    targetY
                                                 )
-                                            } finally {
-                                                isAnimating = false
+                                                when {
+                                                    shouldDismissRight -> onMarkReview(topCard.progress.id)
+                                                    shouldDismissDown -> onMarkKnow(topCard.progress.id)
+                                                }
+                                            } else {
+                                                val targetX =
+                                                    if (shouldDismissLeft) -recycleSlideDistance else currentX
+                                                val targetY =
+                                                    if (shouldDismissUp) -recycleSlideDistance else currentY
+                                                animatePutBack(
+                                                    offsetX = offsetX,
+                                                    offsetY = offsetY,
+                                                    scale = scale,
+                                                    zIndex = zIndex,
+                                                    slideOutX = targetX,
+                                                    slideOutY = targetY,
+                                                    settleOffsetY = putBackSettleDistance
+                                                )
+                                                onPutBack(topCard.progress.id)
                                             }
+                                            offsetX.snapTo(0f)
+                                            offsetY.snapTo(0f)
+                                            scale.snapTo(1f)
+                                            zIndex.snapTo(1f)
+                                        } finally {
+                                            isAnimating = false
                                         }
                                     }
-                                },
-                                onDragCancel = {
-                                    if (isAnimating) return@detectDragGestures
+                                } else {
                                     isAnimating = true
                                     scope.launch {
                                         try {
@@ -706,8 +702,28 @@ private fun CardDeck(
                                         }
                                     }
                                 }
-                            )
-                        },
+                            },
+                            onDragCancel = {
+                                if (isAnimating) return@detectDragGestures
+                                isAnimating = true
+                                scope.launch {
+                                    try {
+                                        animateCardReturnToCenter(
+                                            offsetX,
+                                            offsetY,
+                                            scale,
+                                            zIndex
+                                        )
+                                    } finally {
+                                        isAnimating = false
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+                FlipCard(
+                    modifier = cardModifier,
                     front = {
                         FlashCard(
                             data = topCard,
@@ -739,7 +755,28 @@ private fun CardDeck(
                 )
             }
         }
-        Spacer(modifier = Modifier.weight(2f))
+        if (isReviewCard) {
+            Spacer(modifier = Modifier.height(24.dp))
+            val options = remember(topCard.progress.id) {
+                (topCard.choices + topCard.backWord.lexeme)
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .shuffled()
+                    .take(4)
+            }
+            MultipleChoiceOptions(
+                options = options,
+                enabled = !selectionLocked && options.size >= 2,
+                onOptionSelected = { selected ->
+                    if (selectionLocked) return@MultipleChoiceOptions
+                    selectionLocked = true
+                    onReviewAnswer(topCard.progress.id, selected == topCard.backWord.lexeme)
+                }
+            )
+            Spacer(modifier = Modifier.weight(1f))
+        } else {
+            Spacer(modifier = Modifier.weight(2f))
+        }
     }
 }
 
@@ -788,6 +825,53 @@ private fun DeckBackgroundLayers(
                         RoundedCornerShape(12.dp)
                     )
             )
+        }
+    }
+}
+
+@Composable
+private fun MultipleChoiceOptions(
+    options: List<String>,
+    enabled: Boolean,
+    onOptionSelected: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(id = R.string.cards_review_prompt),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        options.chunked(2).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                row.forEach { choice ->
+                    Button(
+                        onClick = { onOptionSelected(choice) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp),
+                        enabled = enabled
+                    ) {
+                        Text(
+                            text = choice,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                if (row.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
 }
