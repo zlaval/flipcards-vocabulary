@@ -14,10 +14,10 @@ interface SettingsDao {
     suspend fun count(): Int
 
     @Query("SELECT language FROM settings LIMIT 1")
-    suspend fun getLanguageCode(): String?
+    suspend fun getLanguageCode(): String
 
     @Query("SELECT * FROM settings LIMIT 1")
-    fun observeSettings(): Flow<SettingsEntity?>
+    fun observeSettings(): Flow<SettingsEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: SettingsEntity)

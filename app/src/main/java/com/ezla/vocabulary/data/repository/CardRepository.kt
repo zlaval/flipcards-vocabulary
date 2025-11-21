@@ -170,7 +170,7 @@ class DefaultCardRepository @Inject constructor(
     private suspend fun toCards(
         progresses: List<ProgressEntity>,
         courseLanguage: String,
-        settingsLanguage: String?
+        settingsLanguage: String
     ): List<CardDTO> {
         if (progresses.isEmpty()) {
             return emptyList()
@@ -182,7 +182,7 @@ class DefaultCardRepository @Inject constructor(
         val languageCodes = mutableSetOf<String>()
         languageCodes.add(courseLanguage)
         progresses.forEach { languageCodes.add(it.languageCode) }
-        settingsLanguage?.takeIf { it.isNotBlank() }?.let { languageCodes.add(it) }
+        languageCodes.add(settingsLanguage)
         if (languageCodes.isEmpty()) return emptyList()
 
         val dictionaryByLexeme = dictionaryDao
@@ -191,12 +191,14 @@ class DefaultCardRepository @Inject constructor(
 
         return progresses.mapNotNull { progress ->
             val entries = dictionaryByLexeme[progress.lexemeCode] ?: return@mapNotNull null
+
             val backWord = entries.firstOrNull { it.languageCode == courseLanguage }
-                ?: entries.firstOrNull { it.languageCode == progress.languageCode }
                 ?: return@mapNotNull null
-            val frontWord = settingsLanguage?.let { lang ->
+
+            val frontWord = settingsLanguage.let { lang ->
                 entries.firstOrNull { it.languageCode == lang }
             } ?: backWord
+
             CardDTO(
                 progress = progress,
                 frontWord = frontWord,
@@ -308,8 +310,8 @@ class DefaultCardRepository @Inject constructor(
         return collected
     }
 
-    private suspend fun resolveSettingsLanguage(): String? {
-        return settingsDao.getLanguageCode()?.takeIf { it.isNotBlank() }
+    private suspend fun resolveSettingsLanguage(): String {
+        return settingsDao.getLanguageCode()
     }
 
     private fun resolveFrequencyBounds(level: Level, tier: FrequencyTier): FrequencyBounds? {
