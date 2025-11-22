@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -96,6 +97,28 @@ fun FlashCard(
                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                         ) {
                             Text(text = topicWord.level.name, color = Color.Black, fontSize = 14.sp)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .background(Color.LightGray, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.GraphicEq,
+                                    contentDescription = null,
+                                    tint = Color.Black,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = topicWord.frequency.toString(),
+                                    color = Color.Black,
+                                    fontSize = 14.sp
+                                )
+                            }
                         }
 
                     }
