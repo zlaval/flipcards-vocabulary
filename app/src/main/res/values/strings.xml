@@ -76,6 +76,7 @@
     <string name="profile_error_language_required">Select a language</string>
     <string name="profile_error_save_failed">Failed to save changes</string>
     <string name="cards_review_prompt">Select the correct translation</string>
+    <string name="cards_correct_answer">Correct answer: %1$s</string>
     <string name="menu_courses">Courses</string>
     <string name="menu_courses_empty">No courses yet.</string>
     <string name="menu_courses_loading">Loading courses...</string>
