@@ -620,9 +620,9 @@ private fun CardDeck(
 
                 key(topCard.progress.id) {
                     val indicatorLabel = indicatorState.labelRes?.let { resId -> stringResource(resId) }
-                    var cardModifier = Modifier
-                        .width(cardWidth)
-                        .height(cardHeight)
+                var cardModifier = Modifier
+                    .width(cardWidth)
+                    .height(cardHeight)
                         .graphicsLayer {
                             translationX = offsetX.value
                             translationY = offsetY.value
@@ -631,109 +631,100 @@ private fun CardDeck(
                             rotationZ = (offsetX.value / 28f).coerceIn(-12f, 12f)
                         }
                         .zIndex(zIndex.value)
-                    if (!isReviewCard) {
-                        cardModifier = cardModifier.pointerInput(topCard.progress.id) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    if (isAnimating) return@detectDragGestures
+                    cardModifier = cardModifier.pointerInput(topCard.progress.id) {
+                        detectDragGestures(
+                            onDragStart = {
+                                if (isAnimating || selectionLocked) return@detectDragGestures
+                                scope.launch {
+                                    zIndex.stop()
+                                    zIndex.snapTo(1f)
+                                }
+                            },
+                            onDrag = { _, dragAmount ->
+                                if (isAnimating || selectionLocked) return@detectDragGestures
+                                val currentX = offsetX.value
+                                val currentY = offsetY.value
+                                scope.launch {
+                                    offsetX.stop()
+                                    offsetY.stop()
+                                    zIndex.stop()
+                                    scale.stop()
+                                    offsetX.snapTo(currentX + dragAmount.x)
+                                    offsetY.snapTo(currentY + dragAmount.y)
+                                    scale.snapTo(1f)
+                                    zIndex.snapTo(1f)
+                                }
+                            },
+                            onDragEnd = {
+                                if (isAnimating || selectionLocked) return@detectDragGestures
+                                val currentX = offsetX.value
+                                val currentY = offsetY.value
+                                val shouldDismissLeft = currentX <= -dismissThreshold
+                                val shouldDismissUp = currentY <= -dismissThreshold
+                                val shouldDismissRight = currentX >= dismissThreshold
+                                val shouldDismissDown = currentY >= dismissThreshold
+                                val hasDismissAction =
+                                    shouldDismissLeft || shouldDismissUp || shouldDismissRight || shouldDismissDown
+                                if (hasDismissAction) {
+                                    isAnimating = true
+                                    val removeCard = shouldDismissRight || shouldDismissDown
                                     scope.launch {
-                                        zIndex.stop()
-                                        zIndex.snapTo(1f)
-                                    }
-                                },
-                                onDrag = { _, dragAmount ->
-                                    if (isAnimating) return@detectDragGestures
-                                    val currentX = offsetX.value
-                                    val currentY = offsetY.value
-                                    scope.launch {
-                                        offsetX.stop()
-                                        offsetY.stop()
-                                        zIndex.stop()
-                                        scale.stop()
-                                        offsetX.snapTo(currentX + dragAmount.x)
-                                        offsetY.snapTo(currentY + dragAmount.y)
-                                        scale.snapTo(1f)
-                                        zIndex.snapTo(1f)
-                                    }
-                                },
-                                onDragEnd = {
-                                    if (isAnimating) return@detectDragGestures
-                                    val currentX = offsetX.value
-                                    val currentY = offsetY.value
-                                    val shouldDismissLeft = currentX <= -dismissThreshold
-                                    val shouldDismissUp = currentY <= -dismissThreshold
-                                    val shouldDismissRight = currentX >= dismissThreshold
-                                    val shouldDismissDown = currentY >= dismissThreshold
-                                    val hasDismissAction =
-                                        shouldDismissLeft || shouldDismissUp || shouldDismissRight || shouldDismissDown
-                                    if (hasDismissAction) {
-                                        isAnimating = true
-                                        val removeCard = shouldDismissRight || shouldDismissDown
-                                        scope.launch {
-                                            try {
-                                                if (removeCard) {
-                                                    val targetX = when {
-                                                        shouldDismissRight -> dismissTarget
-                                                        shouldDismissLeft -> -dismissTarget
-                                                        else -> currentX
-                                                    }
-                                                    val targetY = when {
-                                                        shouldDismissDown -> dismissTarget
-                                                        shouldDismissUp -> -dismissTarget
-                                                        else -> currentY
-                                                    }
-                                                    animateOffsets(
-                                                        offsetX,
-                                                        offsetY,
-                                                        targetX,
-                                                        targetY
-                                                    )
-                                                    when {
-                                                        shouldDismissRight -> onMarkReview(topCard.progress.id)
-                                                        shouldDismissDown -> onMarkKnow(topCard.progress.id)
-                                                    }
-                                                } else {
-                                                    val targetX =
-                                                        if (shouldDismissLeft) -recycleSlideDistance else currentX
-                                                    val targetY =
-                                                        if (shouldDismissUp) -recycleSlideDistance else currentY
-                                                    animatePutBack(
-                                                        offsetX = offsetX,
-                                                        offsetY = offsetY,
-                                                        scale = scale,
-                                                        zIndex = zIndex,
-                                                        slideOutX = targetX,
-                                                        slideOutY = targetY,
-                                                        settleOffsetY = putBackSettleDistance
-                                                    )
-                                                    onPutBack(topCard.progress.id)
+                                        try {
+                                            if (removeCard) {
+                                                val targetX = when {
+                                                    shouldDismissRight -> dismissTarget
+                                                    shouldDismissLeft -> -dismissTarget
+                                                    else -> currentX
                                                 }
-                                                offsetX.snapTo(0f)
-                                                offsetY.snapTo(0f)
-                                                scale.snapTo(1f)
-                                                zIndex.snapTo(1f)
-                                            } finally {
-                                                isAnimating = false
-                                            }
-                                        }
-                                    } else {
-                                        isAnimating = true
-                                        scope.launch {
-                                            try {
-                                                animateCardReturnToCenter(
+                                                val targetY = when {
+                                                    shouldDismissDown -> dismissTarget
+                                                    shouldDismissUp -> -dismissTarget
+                                                    else -> currentY
+                                                }
+                                                animateOffsets(
                                                     offsetX,
                                                     offsetY,
-                                                    scale,
-                                                    zIndex
+                                                    targetX,
+                                                    targetY
                                                 )
-                                            } finally {
-                                                isAnimating = false
+                                                when {
+                                                    shouldDismissRight || shouldDismissDown -> {
+                                                        if (isReviewCard) {
+                                                            selectionLocked = true
+                                                            onReviewAnswer(topCard.progress.id, true)
+                                                        } else {
+                                                            when {
+                                                                shouldDismissRight -> onMarkReview(topCard.progress.id)
+                                                                shouldDismissDown -> onMarkKnow(topCard.progress.id)
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                val targetX =
+                                                    if (shouldDismissLeft) -recycleSlideDistance else currentX
+                                                val targetY =
+                                                    if (shouldDismissUp) -recycleSlideDistance else currentY
+                                                animatePutBack(
+                                                    offsetX = offsetX,
+                                                    offsetY = offsetY,
+                                                    scale = scale,
+                                                    zIndex = zIndex,
+                                                    slideOutX = targetX,
+                                                    slideOutY = targetY,
+                                                    settleOffsetY = putBackSettleDistance
+                                                )
+                                                onPutBack(topCard.progress.id)
                                             }
+                                            offsetX.snapTo(0f)
+                                            offsetY.snapTo(0f)
+                                            scale.snapTo(1f)
+                                            zIndex.snapTo(1f)
+                                        } finally {
+                                            isAnimating = false
                                         }
                                     }
-                                },
-                                onDragCancel = {
-                                    if (isAnimating) return@detectDragGestures
+                                } else {
                                     isAnimating = true
                                     scope.launch {
                                         try {
@@ -748,8 +739,24 @@ private fun CardDeck(
                                         }
                                     }
                                 }
-                            )
-                        }
+                            },
+                            onDragCancel = {
+                                if (isAnimating || selectionLocked) return@detectDragGestures
+                                isAnimating = true
+                                scope.launch {
+                                    try {
+                                        animateCardReturnToCenter(
+                                            offsetX,
+                                            offsetY,
+                                            scale,
+                                            zIndex
+                                        )
+                                    } finally {
+                                        isAnimating = false
+                                    }
+                                }
+                            }
+                        )
                     }
                     FlipCard(
                         modifier = cardModifier,

@@ -134,7 +134,7 @@ class DefaultCardRepository @Inject constructor(
         course: CourseEntity,
         fillLearnDeck: Boolean
     ): List<ProgressEntity> {
-        val now = Instant.now().plus(1, ChronoUnit.DAYS).toEpochMilli()
+        val now = Instant.now().toEpochMilli()
         val dueReviews = progressDao.findDueReviews(
             courseId = course.id,
             status = ReviewStatus.REVIEW.name,
