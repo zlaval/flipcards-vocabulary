@@ -71,13 +71,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.ezla.vocabulary.R
 import com.ezla.vocabulary.data.domain.CardDTO
+import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.repository.DeckSummary
 import com.ezla.vocabulary.ui.CourseTopBarFlags
 import com.ezla.vocabulary.ui.component.CardOrientation
 import com.ezla.vocabulary.ui.component.FlashCard
 import com.ezla.vocabulary.ui.component.FlipCard
 import com.ezla.vocabulary.ui.settings.SettingsDialog
-import com.ezla.vocabulary.data.entity.Level
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -585,18 +585,14 @@ private fun CardDeck(
             val y = offsetY.value
             val absX = abs(x)
             val absY = abs(y)
-            val gesture = when {
-                absY >= absX && y > 0f -> GestureType.Skip
-                absX > absY && x > 0f -> GestureType.Learnt
-                (absY > absX && y < 0f) || (absX >= absY && x < 0f) -> GestureType.PutBack
-                else -> null
-            }
-            val magnitude = when (gesture) {
-                GestureType.Skip -> absY
-                GestureType.Learnt -> absX
-                GestureType.PutBack -> max(absX, absY)
-                null -> 0f
-            }
+            val gesture = resolveGesture(
+                x = x,
+                y = y,
+                absX = absX,
+                absY = absY,
+                dismissThreshold = dismissThreshold
+            )
+            val magnitude = max(absX, absY)
             val progress = (magnitude / dismissThreshold).coerceIn(0f, 1f)
             val alpha = if (gesture != null) 0.15f + progress * 0.85f else 0f
             Indicator(gesture, alpha)
@@ -808,7 +804,29 @@ private fun CardDeck(
     }
 }
 
-private enum class GestureType { Skip, PutBack, Learnt }
+private fun resolveGesture(
+    x: Float,
+    y: Float,
+    absX: Float,
+    absY: Float,
+    dismissThreshold: Float
+): GestureType? {
+    val shouldDismissRight = x >= dismissThreshold
+    val shouldDismissDown = y >= dismissThreshold
+    val shouldDismissLeft = x <= -dismissThreshold
+    val shouldDismissUp = y <= -dismissThreshold
+
+    return when {
+        shouldDismissRight -> GestureType.Review
+        shouldDismissDown -> GestureType.Know
+        shouldDismissLeft || shouldDismissUp -> GestureType.PutBack
+        absX == 0f && absY == 0f -> null
+        absX > absY -> if (x >= 0f) GestureType.Review else GestureType.PutBack
+        else -> if (y >= 0f) GestureType.Know else GestureType.PutBack
+    }
+}
+
+private enum class GestureType { Review, PutBack, Know }
 
 private data class Indicator(
     val gesture: GestureType?,
@@ -816,9 +834,9 @@ private data class Indicator(
 ) {
     val labelRes: Int?
         get() = when (gesture) {
-            GestureType.Skip -> R.string.cards_indicator_skip
+            GestureType.Review -> R.string.cards_indicator_learnt
             GestureType.PutBack -> R.string.cards_indicator_put_back
-            GestureType.Learnt -> R.string.cards_indicator_learnt
+            GestureType.Know -> R.string.cards_indicator_skip
             null -> null
         }
 }
