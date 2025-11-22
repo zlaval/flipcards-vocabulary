@@ -20,6 +20,8 @@ import com.ezla.vocabulary.data.entity.resolveStatusTimestamp
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalUnit
 import java.util.Locale
 
 data class DeckSummary(
@@ -132,7 +134,7 @@ class DefaultCardRepository @Inject constructor(
         course: CourseEntity,
         fillLearnDeck: Boolean
     ): List<ProgressEntity> {
-        val now = Instant.now().toEpochMilli()
+        val now = Instant.now().plus(12, ChronoUnit.DAYS).toEpochMilli()
         val dueReviews = progressDao.findDueReviews(
             courseId = course.id,
             status = ReviewStatus.REVIEW.name,

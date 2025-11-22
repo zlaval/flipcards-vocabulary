@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Chair
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.FamilyRestroom
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocalFlorist
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Museum
 import androidx.compose.material.icons.filled.NordicWalking
@@ -133,7 +133,7 @@ enum class Topic(
     animal("Animal", "#F57C00", "ic_animals"),
     plant("Plant", "#7CB342", "ic_plants"),
     transport("Transport", "#42A5F5", "ic_transport"),
-    technology("Technology", "#78909C", "ic_technology"),
+    technology("Technology", "#5b94b0", "ic_technology"),
     science("Science", "#0288D1", "ic_science"),
     travel("Travel", "#1E88E5", "ic_travel"),
     household("Household", "#AFB42B", "ic_household"),
@@ -173,7 +173,7 @@ enum class Topic(
             "ic_animals" -> Icons.Filled.Pets
             "ic_plants" -> Icons.Filled.LocalFlorist
             "ic_transport" -> Icons.Filled.AirportShuttle
-            "ic_technology" -> Icons.Filled.Memory
+            "ic_technology" -> Icons.Filled.Computer
             "ic_science" -> Icons.Filled.Science
             "ic_travel" -> Icons.Filled.Flight
             "ic_household" -> Icons.Filled.Chair
@@ -200,21 +200,25 @@ fun DictionaryEntity.toFrequencyTier(): FrequencyTier {
             score == 8 -> FrequencyTier.COMMON
             else -> FrequencyTier.RARE
         }
+
         Level.A2 -> when {
             score >= 7 -> FrequencyTier.CORE
             score in 5..6 -> FrequencyTier.COMMON
             else -> FrequencyTier.RARE
         }
+
         Level.B1 -> when {
             score >= 6 -> FrequencyTier.CORE
             score in 4..5 -> FrequencyTier.COMMON
             else -> FrequencyTier.RARE
         }
+
         Level.B2 -> when {
             score >= 5 -> FrequencyTier.CORE
             score in 3..4 -> FrequencyTier.COMMON
             else -> FrequencyTier.RARE
         }
+
         Level.C1, Level.C2 -> when {
             score >= 3 -> FrequencyTier.CORE
             score == 2 -> FrequencyTier.COMMON
