@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -295,16 +296,13 @@ private fun CoursePickerMenu(
                     .entries
                     .sortedBy { entry -> state.languages[entry.key]?.name ?: entry.key }
 
-                grouped.forEachIndexed { index, entry ->
+                grouped.forEach { entry ->
                     val language = state.languages[entry.key]
                     LanguageCourseList(
                         language = language,
                         courses = entry.value.sortedBy { it.level.name },
                         onCourseSelected = onCourseSelected
                     )
-                    if (index < grouped.lastIndex) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                    }
                 }
             }
         }
@@ -332,28 +330,23 @@ private fun LanguageCourseList(
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 8.dp)
         ) {
-            courses.forEach { course ->
+            courses.sortedBy { it.level.name }.forEach { course ->
                 val isActive = course.active
                 val containerColor =
-                    if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                    if (isActive) MaterialTheme.colorScheme.primary else Color.Transparent
                 val contentColor =
-                    if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                Box(
+                    if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                Row(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .background(containerColor, RoundedCornerShape(10.dp))
-                        .border(
-                            width = 1.dp,
-                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
-                                alpha = 0.6f
-                            ),
-                            shape = RoundedCornerShape(10.dp)
-                        )
                         .clickable { onCourseSelected(course) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = course.level.name,
