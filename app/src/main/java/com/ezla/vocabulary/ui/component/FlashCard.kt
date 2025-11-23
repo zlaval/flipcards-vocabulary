@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,8 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,11 +76,10 @@ fun FlashCard(
             shadowElevation = 4.dp,
             color = Color.White
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 // Header row
                 Box(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
                         .fillMaxWidth()
                         .height(CARD_HEADER_HEIGHT)
                         .background(color)
@@ -98,7 +96,11 @@ fun FlashCard(
                                 .background(Color.LightGray, RoundedCornerShape(4.dp))
                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                         ) {
-                            Text(text = topicWord.level.name, color = Color.Black, fontSize = 14.sp)
+                            Text(
+                                text = topicWord.level.name,
+                                color = Color.Black,
+                                fontSize = 14.sp
+                            )
                         }
                         Box(
                             modifier = Modifier
@@ -130,7 +132,10 @@ fun FlashCard(
                                 .align(Alignment.Center)
                                 .alpha(indicatorAlpha)
                                 .border(
-                                    BorderStroke(2.dp, Color.White.copy(alpha = indicatorAlpha)),
+                                    BorderStroke(
+                                        2.dp,
+                                        Color.White.copy(alpha = indicatorAlpha)
+                                    ),
                                     RoundedCornerShape(12.dp)
                                 )
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -156,84 +161,88 @@ fun FlashCard(
                     )
                 }
 
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 16.dp)
-                        .offset(y = CARD_HEADER_HEIGHT / 2),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (orientation == CardOrientation.FRONT) {
-                        Text(
-                            text = data.frontWord.lexeme,
-                            modifier = Modifier.fillMaxWidth(),
-                            color = color,
-                            fontSize = 34.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 40.sp
-                        )
+                //OK till this
+                Spacer(modifier = Modifier.height(12.dp))
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                //body
+                if (orientation == CardOrientation.FRONT) {
+                    Text(
+                        text = data.frontWord.lexeme,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = color,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 40.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Diamond,
                             contentDescription = null,
                             tint = Color.Black,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(22.dp)
                         )
+                    }
 
-                        val example = data.backWord.example
-                        if (!example.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            val exampleFontSize = if (example.length > 35) 14.sp else 18.sp
-                            Text(
-                                text = maskBold(example),
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color.Black,
-                                fontSize = exampleFontSize,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                        val description = data.backWord.definition
-                        if (!description.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            val descFontSize = if (description.length > 45) 12.sp else 14.sp
-                            Text(
-                                text = description,
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color.Black,
-                                fontSize = descFontSize,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    } else {
+                    val example = data.backWord.example
+                    if (!example.isNullOrBlank()) {
+                        val exampleFontSize = if (example.length > 35) 14.sp else 18.sp
                         Text(
-                            text = data.backWord.lexeme,
+                            text = maskBold(example),
                             modifier = Modifier.fillMaxWidth(),
-                            color = color,
-                            fontSize = 34.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 40.sp
+                            color = Color.Black,
+                            fontSize = exampleFontSize,
+                            textAlign = TextAlign.Center
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
-                        val ipaText = data.backWord.ipa
-                        if (ipaText?.isNotBlank() == true) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = ipaText,
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center,
-                                color = color.copy(alpha = 0.8f),
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                    val description = data.backWord.definition
+                    if (!description.isNullOrBlank()) {
+                        val descFontSize = if (description.length > 45) 12.sp else 14.sp
+                        Text(
+                            text = description,
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color.Black,
+                            fontSize = descFontSize,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else {
+                    Text(
+                        text = data.backWord.lexeme,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = color,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 40.sp
+                    )
+
+                    val ipaText = data.backWord.ipa
+                    if (ipaText?.isNotBlank() == true) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = ipaText,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            color = color.copy(alpha = 0.8f),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
                 }
+
             }
         }
+
     }
 }
 

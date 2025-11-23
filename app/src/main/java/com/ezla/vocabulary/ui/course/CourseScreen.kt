@@ -326,7 +326,7 @@ private fun DetailsContent(
         SelectionSection(title = stringResource(R.string.course_section_order)) {
             ButtonGrid(
                 items = state.orderOptions,
-                columns = 2
+                columns = 3
             ) { order, _, buttonModifier ->
                 SelectableButton(
                     text = stringResource(order.labelRes()),
