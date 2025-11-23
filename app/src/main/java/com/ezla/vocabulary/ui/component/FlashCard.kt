@@ -35,8 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -177,7 +180,7 @@ fun FlashCard(
                         lineHeight = 40.sp
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
@@ -186,11 +189,11 @@ fun FlashCard(
                             imageVector = Icons.Filled.Diamond,
                             contentDescription = null,
                             tint = Color.Black,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     val example = data.backWord.example
                     if (!example.isNullOrBlank()) {
@@ -207,12 +210,11 @@ fun FlashCard(
 
                     val description = data.backWord.definition
                     if (!description.isNullOrBlank()) {
-                        val descFontSize = if (description.length > 45) 12.sp else 14.sp
                         Text(
                             text = "[$description]",
                             modifier = Modifier.fillMaxWidth(),
                             color = Color.Black,
-                            fontSize = descFontSize,
+                            fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -230,14 +232,39 @@ fun FlashCard(
 
                     val ipaText = data.backWord.ipa
                     if (ipaText?.isNotBlank() == true) {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = ipaText,
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
                             color = color.copy(alpha = 0.8f),
-                            fontSize = 24.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    val courseExample = data.backWord.example
+                    if (!courseExample.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val exampleFontSize = if (courseExample.length > 35) 18.sp else 22.sp
+                        Text(
+                            text = renderBoldExample(courseExample),
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color.Black,
+                            fontSize = exampleFontSize,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    val translatedExample = data.frontWord.example?.let { stripBoldTags(it).trim() }
+                    if (!translatedExample.isNullOrBlank()) {
+                        Text(
+                            text = "($translatedExample)",
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color.Black,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -271,6 +298,40 @@ private fun maskBold(raw: String): String {
         index = end + 4
     }
     return result.toString()
+}
+
+private fun renderBoldExample(raw: String): androidx.compose.ui.text.AnnotatedString {
+    return buildAnnotatedString {
+        var index = 0
+        val lower = raw.lowercase()
+        while (index < raw.length) {
+            val start = lower.indexOf("<b>", index)
+            if (start == -1) {
+                append(raw.substring(index))
+                break
+            }
+            append(raw.substring(index, start))
+
+            val end = lower.indexOf("</b>", start)
+            if (end == -1) {
+                append(raw.substring(start))
+                break
+            }
+
+            val contentStart = start + 3
+            val content = raw.substring(contentStart, end)
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(content)
+            }
+            index = end + 4
+        }
+    }
+}
+
+private fun stripBoldTags(raw: String): String {
+    return raw
+        .replace("<b>", "", ignoreCase = true)
+        .replace("</b>", "", ignoreCase = true)
 }
 
 private fun parseTopicColor(value: String): Color {
