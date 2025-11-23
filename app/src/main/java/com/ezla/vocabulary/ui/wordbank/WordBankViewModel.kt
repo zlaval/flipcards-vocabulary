@@ -62,10 +62,13 @@ class WordBankViewModel @Inject constructor(
                     offset = offset,
                 )
             }.onSuccess { items ->
-                nextOffset = offset + items.size
-                val endReached = items.size < DEFAULT_PAGE_SIZE
                 _uiState.update { state ->
-                    val merged = if (reset) items else state.entries + items
+                    val merged = mergeEntries(
+                        current = if (reset) emptyList() else state.entries,
+                        incoming = items
+                    )
+                    val endReached = items.size < DEFAULT_PAGE_SIZE || merged.size == state.entries.size
+                    nextOffset = merged.size
                     state.copy(
                         entries = merged,
                         isInitialLoading = false,
@@ -82,9 +85,6 @@ class WordBankViewModel @Inject constructor(
                         error = throwable.message ?: "Unable to load word bank"
                     )
                 }
-            }
-            if (reset) {
-                nextOffset = if (_uiState.value.entries.isEmpty()) 0 else _uiState.value.entries.size
             }
             isLoading = false
         }
@@ -110,14 +110,16 @@ class WordBankViewModel @Inject constructor(
             runCatching {
                 repository.rescheduleToReview(progressId)
             }.onSuccess {
+                var updatedSize = nextOffset
                 _uiState.update { state ->
                     val updatedEntries = state.entries.filterNot { it.progressId == progressId }
+                    updatedSize = updatedEntries.size
                     state.copy(
                         entries = updatedEntries,
                         reschedulingIds = state.reschedulingIds - progressId
                     )
                 }
-                nextOffset = (nextOffset - 1).coerceAtLeast(0)
+                nextOffset = updatedSize
             }.onFailure { throwable ->
                 _uiState.update { state ->
                     state.copy(
@@ -128,4 +130,15 @@ class WordBankViewModel @Inject constructor(
             }
         }
     }
+}
+
+private fun mergeEntries(
+    current: List<WordBankEntry>,
+    incoming: List<WordBankEntry>
+): List<WordBankEntry> {
+    if (incoming.isEmpty()) return current
+    val merged = LinkedHashMap<String, WordBankEntry>(current.size + incoming.size)
+    current.forEach { entry -> merged.putIfAbsent(entry.progressId, entry) }
+    incoming.forEach { entry -> merged.putIfAbsent(entry.progressId, entry) }
+    return merged.values.toList()
 }
