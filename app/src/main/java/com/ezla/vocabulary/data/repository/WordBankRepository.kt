@@ -22,6 +22,9 @@ data class WordBankEntry(
     val courseSynonyms: String?,
     val settingsDefinition: String?,
     val settingsExample: String?,
+    val languageCode: String,
+    val languageFlag: String?,
+    val languageName: String?,
     val level: Level,
     val status: ReviewStatus,
     val lastReview: Long,
@@ -83,11 +86,13 @@ private fun WordBankRow.toEntry(): WordBankEntry {
         courseSynonyms = courseSynonyms,
         settingsDefinition = settingsDefinition,
         settingsExample = settingsExample,
+        languageCode = progressLanguageCode,
+        languageFlag = languageFlag,
+        languageName = languageName,
         level = level,
         status = status,
         lastReview = lastReview,
         lexemeCode = lexemeCode,
         topic = topic,
-
-        )
+    )
 }

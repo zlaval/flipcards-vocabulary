@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.LinkedHashMap
 private const val DEFAULT_PAGE_SIZE = 60
 
 data class WordBankUiState(
@@ -67,10 +68,11 @@ class WordBankViewModel @Inject constructor(
                         current = if (reset) emptyList() else state.entries,
                         incoming = items
                     )
-                    val endReached = items.size < DEFAULT_PAGE_SIZE || merged.size == state.entries.size
-                    nextOffset = merged.size
+                    val sorted = sortEntries(merged)
+                    val endReached = items.size < DEFAULT_PAGE_SIZE || sorted.size == state.entries.size
+                    nextOffset = sorted.size
                     state.copy(
-                        entries = merged,
+                        entries = sorted,
                         isInitialLoading = false,
                         isAppending = false,
                         endReached = endReached,
@@ -113,9 +115,10 @@ class WordBankViewModel @Inject constructor(
                 var updatedSize = nextOffset
                 _uiState.update { state ->
                     val updatedEntries = state.entries.filterNot { it.progressId == progressId }
-                    updatedSize = updatedEntries.size
+                    val sorted = sortEntries(updatedEntries)
+                    updatedSize = sorted.size
                     state.copy(
-                        entries = updatedEntries,
+                        entries = sorted,
                         reschedulingIds = state.reschedulingIds - progressId
                     )
                 }
@@ -141,4 +144,12 @@ private fun mergeEntries(
     current.forEach { entry -> merged.putIfAbsent(entry.progressId, entry) }
     incoming.forEach { entry -> merged.putIfAbsent(entry.progressId, entry) }
     return merged.values.toList()
+}
+
+private fun sortEntries(entries: List<WordBankEntry>): List<WordBankEntry> {
+    return entries.sortedWith(
+        compareBy<WordBankEntry> { it.languageCode.lowercase() }
+            .thenBy { it.level.ordinal }
+            .thenBy { it.lexeme.lowercase() }
+    )
 }

@@ -96,6 +96,7 @@ interface ProgressDao {
             p.lexeme_code AS lexeme_code,
             p.status AS status,
             p.last_review AS last_review,
+            p.language_code AS progress_language_code,
             d.level AS level,
             d.lexeme AS lexeme,
             d.topic AS topic,
@@ -104,7 +105,9 @@ interface ProgressDao {
             d.synonyms AS course_synonyms,
             s.lexeme AS settings_lexeme,
             s.definition AS settings_definition,
-            s.example AS settings_example
+            s.example AS settings_example,
+            lang.flag AS language_flag,
+            lang.name AS language_name
         FROM progresses p
         INNER JOIN dictionary d
             ON d.lexeme_code = p.lexeme_code
@@ -112,8 +115,10 @@ interface ProgressDao {
         LEFT JOIN dictionary s
             ON s.lexeme_code = p.lexeme_code
            AND s.language_code = :settingsLanguage
+        LEFT JOIN languages lang
+            ON lang.code = p.language_code
         WHERE p.status = :status
-        ORDER BY p.last_review DESC
+        ORDER BY p.language_code ASC, d.level ASC, d.lexeme COLLATE NOCASE ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -181,6 +186,8 @@ data class WordBankRow(
     val progressId: String,
     @ColumnInfo(name = "lexeme_code")
     val lexemeCode: String,
+    @ColumnInfo(name = "progress_language_code")
+    val progressLanguageCode: String,
     @ColumnInfo(name = "status")
     val status: ReviewStatus,
     @ColumnInfo(name = "last_review")
@@ -203,6 +210,10 @@ data class WordBankRow(
     val settingsDefinition: String? = null,
     @ColumnInfo(name = "settings_example")
     val settingsExample: String? = null,
+    @ColumnInfo(name = "language_flag")
+    val languageFlag: String? = null,
+    @ColumnInfo(name = "language_name")
+    val languageName: String? = null,
 )
 
 data class ProgressStatusHistoryRow(

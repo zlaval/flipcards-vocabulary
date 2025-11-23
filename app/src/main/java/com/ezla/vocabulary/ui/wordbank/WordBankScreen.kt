@@ -38,8 +38,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ezla.vocabulary.R
@@ -47,6 +54,7 @@ import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.repository.WordBankEntry
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.util.Locale
 
 @Composable
 fun WordBankRoute(
@@ -155,6 +163,7 @@ fun WordBankScreen(
             }
 
             else -> {
+                val groupedItems = remember(state.entries) { buildWordBankItems(state.entries) }
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = true)
@@ -169,15 +178,23 @@ fun WordBankScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(
-                            items = state.entries,
-                            key = { it.progressId }
-                        ) { entry ->
-                            WordBankListItem(
-                                entry = entry,
-                                onInfoClick = { selectedEntry = it },
-                                onSchedule = onReschedule,
-                                isScheduling = state.reschedulingIds.contains(entry.progressId)
-                            )
+                            items = groupedItems,
+                            key = {
+                                when (it) {
+                                    is WordBankRowItem.Header -> it.key
+                                    is WordBankRowItem.Entry -> it.entry.progressId
+                                }
+                            }
+                        ) { item ->
+                            when (item) {
+                                is WordBankRowItem.Header -> WordBankHeaderRow(text = item.text)
+                                is WordBankRowItem.Entry -> WordBankListItem(
+                                    entry = item.entry,
+                                    onInfoClick = { selectedEntry = it },
+                                    onSchedule = onReschedule,
+                                    isScheduling = state.reschedulingIds.contains(item.entry.progressId)
+                                )
+                            }
                         }
 
                         if (state.isAppending) {
@@ -237,6 +254,8 @@ private fun RowContent(
     onSchedule: (WordBankEntry) -> Unit,
     isScheduling: Boolean
 ) {
+    val translation = entry.settingsLexeme
+        ?.takeIf { it.isNotBlank() && !it.equals(entry.lexeme, ignoreCase = true) }
     androidx.compose.foundation.layout.Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,18 +267,21 @@ private fun RowContent(
                 .weight(1f)
                 .padding(end = 12.dp)
         ) {
-            Text(
-                text = buildString {
-                    append(entry.lexeme)
-                    entry.settingsLexeme?.takeIf { it.isNotBlank() && !it.equals(entry.lexeme, true) }?.let { translation ->
-                        append(" - ")
-                        append(translation)
-                    }
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
-            )
+            androidx.compose.foundation.layout.Row {
+                Text(
+                    text = entry.lexeme,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+                translation?.let { translated ->
+                    Text(
+                        text = " - $translated",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
         }
         IconButton(onClick = { onInfoClick(entry) }) {
             Icon(
@@ -337,7 +359,7 @@ private fun WordInfoDialog(
                 ) {
                     Text(
                         text = entry.lexeme,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall.bump(),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -346,55 +368,56 @@ private fun WordInfoDialog(
                 translation?.let {
                     Text(
                         text = "($it)",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.bump(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
                     text = stringResource(id = R.string.word_bank_definition_label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.bump(),
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = entry.settingsDefinition?.takeIf { it.isNotBlank() }
                         ?: "-",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.bump(),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(id = R.string.word_bank_example_label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.bump(),
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = entry.courseExample?.takeIf { it.isNotBlank() } ?: "-",
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = entry.courseExample?.takeIf { it.isNotBlank() }?.let(::renderBoldText)
+                        ?: buildAnnotatedString { append("-") },
+                    style = MaterialTheme.typography.bodyLarge.bump(),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 entry.settingsExample?.takeIf { it.isNotBlank() }?.let { exampleTranslation ->
                     Text(
-                        text = "($exampleTranslation)",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = renderBoldText("($exampleTranslation)"),
+                        style = MaterialTheme.typography.bodySmall.bump(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
                     text = stringResource(id = R.string.word_bank_synonyms_label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.bump(),
                     color = MaterialTheme.colorScheme.primary
                 )
                 if (synonyms.isEmpty()) {
                     Text(
                         text = "-",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.bump(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         synonyms.forEach { synonym ->
                             Text(
-                                text = "- $synonym",
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = "• $synonym",
+                                style = MaterialTheme.typography.bodyMedium.bump(),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -408,7 +431,10 @@ private fun WordInfoDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(text = stringResource(id = R.string.word_bank_close))
+                        Text(
+                            text = stringResource(id = R.string.word_bank_close),
+                            style = MaterialTheme.typography.labelLarge.bump()
+                        )
                     }
                 }
             }
@@ -494,4 +520,99 @@ private fun ErrorBanner(
             }
         }
     }
+}
+
+private sealed interface WordBankRowItem {
+    data class Header(val key: String, val text: String) : WordBankRowItem
+    data class Entry(val entry: WordBankEntry) : WordBankRowItem
+}
+
+private fun buildWordBankItems(entries: List<WordBankEntry>): List<WordBankRowItem> {
+    if (entries.isEmpty()) return emptyList()
+    val items = mutableListOf<WordBankRowItem>()
+    var lastGroup: Pair<String, Level>? = null
+    entries.forEach { entry ->
+        val groupKey = entry.languageCode to entry.level
+        if (groupKey != lastGroup) {
+            val headerText = buildHeaderText(entry)
+            items.add(
+                WordBankRowItem.Header(
+                    key = "header-${entry.languageCode}-${entry.level.name}",
+                    text = headerText
+                )
+            )
+            lastGroup = groupKey
+        }
+        items.add(WordBankRowItem.Entry(entry))
+    }
+    return items
+}
+
+private fun buildHeaderText(entry: WordBankEntry): String {
+    val flagEmoji = toFlagEmoji(entry.languageFlag)
+    val languageLabel = listOfNotNull(
+        flagEmoji,
+        entry.languageName?.takeIf { it.isNotBlank() } ?: entry.languageCode.uppercase(Locale.ROOT)
+    ).joinToString(" ")
+    return listOf(languageLabel, entry.level.name).joinToString(" - ")
+}
+
+private fun toFlagEmoji(flag: String?): String? {
+    if (flag.isNullOrBlank()) return null
+    if (flag.length > 2) return flag
+    if (flag.length != 2) return null
+    val upper = flag.uppercase(Locale.ROOT)
+    val base = 0x1F1E6
+    val offset = 'A'.code
+    val first = base + (upper[0].code - offset)
+    val second = base + (upper[1].code - offset)
+    return String(Character.toChars(first)) + String(Character.toChars(second))
+}
+
+@Composable
+private fun WordBankHeaderRow(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 6.dp)
+    )
+}
+
+private fun renderBoldText(raw: String): androidx.compose.ui.text.AnnotatedString {
+    return buildAnnotatedString {
+        var index = 0
+        while (index < raw.length) {
+            val start = raw.indexOf("<b>", index, ignoreCase = true)
+            if (start == -1) {
+                append(raw.substring(index))
+                break
+            }
+            append(raw.substring(index, start))
+            val end = raw.indexOf("</b>", start, ignoreCase = true)
+            if (end == -1) {
+                append(raw.substring(start))
+                break
+            }
+            val contentStart = start + 3
+            val content = raw.substring(contentStart, end)
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(content)
+            }
+            index = end + 4
+        }
+    }
+}
+
+private fun TextStyle.bump(delta: TextUnit = 2.sp): TextStyle {
+    val newSize = when (fontSize.type) {
+        TextUnitType.Unspecified -> delta
+        else -> (fontSize.value + delta.value).sp
+    }
+    return this.copy(fontSize = newSize)
 }
