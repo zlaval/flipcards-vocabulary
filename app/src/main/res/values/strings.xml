@@ -80,4 +80,5 @@
     <string name="menu_courses">Courses</string>
     <string name="menu_courses_empty">No courses yet.</string>
     <string name="menu_courses_loading">Loading courses...</string>
+    <string name="word_bank_synonyms_label">Szinonimák</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -309,10 +310,19 @@ private fun WordInfoDialog(
     entry: WordBankEntry,
     onDismiss: () -> Unit
 ) {
+    val translation = entry.settingsLexeme
+        ?.takeIf { it.isNotBlank() && !it.equals(entry.lexeme, ignoreCase = true) }
+    val synonyms = entry.courseSynonyms
+        ?.split(",", ";")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        .orEmpty()
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp
+            tonalElevation = 6.dp,
+            modifier = Modifier.heightIn(max = 640.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -333,14 +343,22 @@ private fun WordInfoDialog(
                     )
                     LevelBadge(level = entry.level)
                 }
+                translation?.let {
+                    Text(
+                        text = "($it)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
                     text = stringResource(id = R.string.word_bank_definition_label),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = entry.lexeme,
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = entry.settingsDefinition?.takeIf { it.isNotBlank() }
+                        ?: "-",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -348,9 +366,45 @@ private fun WordInfoDialog(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
+                Text(
+                    text = entry.courseExample?.takeIf { it.isNotBlank() } ?: "-",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                entry.settingsExample?.takeIf { it.isNotBlank() }?.let { exampleTranslation ->
+                    Text(
+                        text = "($exampleTranslation)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = stringResource(id = R.string.word_bank_synonyms_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (synonyms.isEmpty()) {
+                    Text(
+                        text = "-",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        synonyms.forEach { synonym ->
+                            Text(
+                                text = "- $synonym",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
 
                 androidx.compose.foundation.layout.Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
