@@ -489,24 +489,25 @@ private fun MemorizedWordsDialog(
 
 @Composable
 private fun MemorizedWordItem(card: CardDTO) {
-    val lexeme = card.frontWord.lexeme
-    val translation = card.backWord.lexeme
-    val isLexemeLong = lexeme.length > 16
+    val courseWord = card.backWord.lexeme
+    val settingsWord = card.frontWord.lexeme
+    val streakLabel = "(${card.progress.streak})"
+    val isCourseWordLong = courseWord.length > 16
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
     ) {
-        if (isLexemeLong) {
+        if (isCourseWordLong) {
             Text(
-                text = lexeme,
+                text = courseWord,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = translation,
+                text = "- $settingsWord $streakLabel",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -517,14 +518,14 @@ private fun MemorizedWordItem(card: CardDTO) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = lexeme,
+                    text = courseWord,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "(${translation})",
+                    text = "- $settingsWord $streakLabel",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

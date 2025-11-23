@@ -178,9 +178,10 @@ class CardsViewModel @Inject constructor(
             runCatching {
                 repository.loadMemorized(lastCourseId)
             }.onSuccess { words ->
+                val ordered = words.sortedByDescending { it.progress.statusUpdatedAt ?: 0L }
                 _uiState.value = _uiState.value.copy(
                     isMemorizedLoading = false,
-                    memorizedWords = words
+                    memorizedWords = ordered
                 )
             }.onFailure { throwable ->
                 _uiState.value = _uiState.value.copy(
