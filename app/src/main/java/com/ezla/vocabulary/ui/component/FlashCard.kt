@@ -162,10 +162,11 @@ fun FlashCard(
                 }
 
                 //OK till this
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 //body
                 if (orientation == CardOrientation.FRONT) {
+                    //FRONT
                     Text(
                         text = data.frontWord.lexeme,
                         modifier = Modifier.fillMaxWidth(),
@@ -176,7 +177,7 @@ fun FlashCard(
                         lineHeight = 40.sp
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
@@ -185,15 +186,15 @@ fun FlashCard(
                             imageVector = Icons.Filled.Diamond,
                             contentDescription = null,
                             tint = Color.Black,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     val example = data.backWord.example
                     if (!example.isNullOrBlank()) {
-                        val exampleFontSize = if (example.length > 35) 14.sp else 18.sp
+                        val exampleFontSize = if (example.length > 35) 18.sp else 22.sp
                         Text(
                             text = maskBold(example),
                             modifier = Modifier.fillMaxWidth(),
@@ -201,14 +202,14 @@ fun FlashCard(
                             fontSize = exampleFontSize,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
 
                     val description = data.backWord.definition
                     if (!description.isNullOrBlank()) {
                         val descFontSize = if (description.length > 45) 12.sp else 14.sp
                         Text(
-                            text = description,
+                            text = "[$description]",
                             modifier = Modifier.fillMaxWidth(),
                             color = Color.Black,
                             fontSize = descFontSize,
@@ -216,6 +217,7 @@ fun FlashCard(
                         )
                     }
                 } else {
+                    //BACK
                     Text(
                         text = data.backWord.lexeme,
                         modifier = Modifier.fillMaxWidth(),
@@ -262,9 +264,9 @@ private fun maskBold(raw: String): String {
             result.append(raw.substring(start))
             break
         }
-        val contentStart = start + 3
-        val content = raw.substring(contentStart, end)
-        val underlineLength = content.length.coerceAtLeast(3)
+       // val contentStart = start + 3
+        //val content = raw.substring(contentStart, end)
+        val underlineLength = 2// content.length.coerceAtLeast(3)
         result.append("_".repeat(underlineLength))
         index = end + 4
     }
