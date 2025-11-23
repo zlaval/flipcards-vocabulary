@@ -37,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -247,9 +248,16 @@ private fun RowContent(
                 .padding(end = 12.dp)
         ) {
             Text(
-                text = entry.lexeme,
+                text = buildString {
+                    append(entry.lexeme)
+                    entry.settingsLexeme?.takeIf { it.isNotBlank() && !it.equals(entry.lexeme, true) }?.let { translation ->
+                        append(" - ")
+                        append(translation)
+                    }
+                },
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
             )
         }
         IconButton(onClick = { onInfoClick(entry) }) {

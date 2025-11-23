@@ -1,6 +1,7 @@
 package com.ezla.vocabulary.data.repository
 
 import com.ezla.vocabulary.data.dao.ProgressDao
+import com.ezla.vocabulary.data.dao.SettingsDao
 import com.ezla.vocabulary.data.dao.WordBankRow
 import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.ReviewStatus
@@ -15,6 +16,7 @@ data class WordBankEntry(
     val progressId: String,
     val lexemeCode: String,
     val lexeme: String,
+    val settingsLexeme: String?,
     val level: Level,
     val status: ReviewStatus,
     val lastReview: Long,
@@ -34,6 +36,7 @@ interface WordBankRepository {
 @Singleton
 class DefaultWordBankRepository @Inject constructor(
     private val progressDao: ProgressDao,
+    private val settingsDao: SettingsDao,
 ) : WordBankRepository {
 
     override suspend fun load(
@@ -41,8 +44,10 @@ class DefaultWordBankRepository @Inject constructor(
         limit: Int,
         offset: Int
     ): List<WordBankEntry> {
+        val settingsLanguage = settingsDao.getLanguageCode()
         val rows = progressDao.loadWordBank(
             status = status.name,
+            settingsLanguage = settingsLanguage,
             limit = limit,
             offset = offset
         )
@@ -67,6 +72,7 @@ private fun WordBankRow.toEntry(): WordBankEntry {
     return WordBankEntry(
         progressId = progressId,
         lexeme = lexeme,
+        settingsLexeme = settingsLexeme,
         level = level,
         status = status,
         lastReview = lastReview,

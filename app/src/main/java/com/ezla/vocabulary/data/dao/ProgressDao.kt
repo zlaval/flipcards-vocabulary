@@ -98,10 +98,15 @@ interface ProgressDao {
             p.last_review AS last_review,
             d.level AS level,
             d.lexeme AS lexeme,
-            d.topic AS topic
+            d.topic AS topic,
+            s.lexeme AS settings_lexeme
         FROM progresses p
         INNER JOIN dictionary d
             ON d.lexeme_code = p.lexeme_code
+           AND d.language_code = p.language_code
+        LEFT JOIN dictionary s
+            ON s.lexeme_code = p.lexeme_code
+           AND s.language_code = :settingsLanguage
         WHERE p.status = :status
         ORDER BY p.last_review DESC
         LIMIT :limit OFFSET :offset
@@ -109,6 +114,7 @@ interface ProgressDao {
     )
     suspend fun loadWordBank(
         status: String,
+        settingsLanguage: String,
         limit: Int,
         offset: Int
     ): List<WordBankRow>
@@ -180,6 +186,8 @@ data class WordBankRow(
     val lexeme: String,
     @ColumnInfo(name = "topic")
     val topic: Topic,
+    @ColumnInfo(name = "settings_lexeme")
+    val settingsLexeme: String? = null,
 )
 
 data class ProgressStatusHistoryRow(
