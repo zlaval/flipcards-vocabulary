@@ -558,20 +558,22 @@ private fun CardDeck(
     val putBackSettleDistance = with(density) { 28.dp.toPx() }
     val arrivalDistance = with(density) { 480.dp.toPx() }
 
+    val shouldAnimateArrival = state.incomingCardIds.contains(topCard.progress.id)
+    val arrivalStartOffsetY = if (shouldAnimateArrival) -arrivalDistance else 0f
+
     val offsetX = remember(topCard.progress.id) { Animatable(0f) }
-    val offsetY = remember(topCard.progress.id) { Animatable(0f) }
+    val offsetY = remember(topCard.progress.id) { Animatable(arrivalStartOffsetY) }
     val scale = remember(topCard.progress.id) { Animatable(1f) }
     val zIndex = remember(topCard.progress.id) { Animatable(1f) }
     var isAnimating by remember { mutableStateOf(false) }
     var selectionLocked by remember(topCard.progress.id) { mutableStateOf(false) }
     var reviewFeedback by remember { mutableStateOf<ReviewFeedback?>(null) }
-    val shouldAnimateArrival = state.incomingCardIds.contains(topCard.progress.id)
 
     LaunchedEffect(topCard.progress.id, shouldAnimateArrival) {
         if (shouldAnimateArrival) {
             isAnimating = true
             offsetX.snapTo(0f)
-            offsetY.snapTo(-arrivalDistance)
+            offsetY.snapTo(arrivalStartOffsetY)
             scale.snapTo(1f)
             zIndex.snapTo(1f)
             offsetY.animateTo(
@@ -580,6 +582,11 @@ private fun CardDeck(
             )
             isAnimating = false
             onCardArrivalHandled(topCard.progress.id)
+        } else {
+            offsetX.snapTo(0f)
+            offsetY.snapTo(0f)
+            scale.snapTo(1f)
+            zIndex.snapTo(1f)
         }
     }
 
