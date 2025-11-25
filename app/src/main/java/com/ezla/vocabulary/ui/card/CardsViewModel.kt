@@ -7,6 +7,7 @@ import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.ReviewStatus
 import com.ezla.vocabulary.data.repository.CardRepository
 import com.ezla.vocabulary.data.repository.DeckLoadResult
+import com.ezla.vocabulary.analytics.AnalyticsManager
 import com.ezla.vocabulary.data.repository.DeckSummary
 import com.ezla.vocabulary.data.repository.HomeRepository
 import com.ezla.vocabulary.ui.CourseTopBarFlags
@@ -38,6 +39,7 @@ data class CardsUiState(
 class CardsViewModel @Inject constructor(
     private val repository: CardRepository,
     private val homeRepository: HomeRepository,
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CardsUiState())
@@ -94,10 +96,12 @@ class CardsViewModel @Inject constructor(
     }
 
     fun markAsReview(progressId: String) {
+        analyticsManager.trackCardStatus("review")
         mark(progressId, ReviewStatus.REVIEW)
     }
 
     fun markAsKnow(progressId: String) {
+        analyticsManager.trackCardStatus("know")
         mark(progressId, ReviewStatus.KNOW)
     }
 

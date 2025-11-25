@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +23,7 @@ import com.ezla.vocabulary.ui.card.CardsRoute
 import com.ezla.vocabulary.ui.course.CourseRoute
 import com.ezla.vocabulary.ui.home.HomeRoute
 import com.ezla.vocabulary.ui.menu.Menu
+import com.ezla.vocabulary.analytics.AnalyticsManager
 import com.ezla.vocabulary.ui.profile.ProfileDialog
 import com.ezla.vocabulary.ui.wordbank.WordBankRoute
 
@@ -51,6 +54,7 @@ object Routes {
 @Composable
 fun AppNav(
     navController: NavHostController = rememberNavController(),
+    analyticsManager: AnalyticsManager
 ) {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -66,6 +70,12 @@ fun AppNav(
     }
     if (normalizedRoute != Routes.Course && normalizedRoute != Routes.Card && courseTopBarLevel != null) {
         courseTopBarLevel = null
+    }
+
+    LaunchedEffect(normalizedRoute) {
+        normalizedRoute?.let {
+            analyticsManager.trackScreenView(it)
+        }
     }
 
     Scaffold(
