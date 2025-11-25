@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "671213118066",
-    "project_id": "ezla-flipcards-vocabulary",
-    "storage_bucket": "ezla-flipcards-vocabulary.firebasestorage.app"
+    "project_number": "1082487051852",
+    "project_id": "flipcards-vocabulary",
+    "storage_bucket": "flipcards-vocabulary.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:671213118066:android:db71ab58f4bbafc42718eb",
+        "mobilesdk_app_id": "1:1082487051852:android:c4264e4f549876aee9c6e9",
         "android_client_info": {
           "package_name": "com.ezla.vocabulary"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCHtGsVrov8jGDl0PkqkLGgY0Ur7DeoB90"
+          "current_key": "AIzaSyAaNo8OYkj6VgHhomy_SAbZEOL92H9aot0"
         }
       ],
       "services": {
