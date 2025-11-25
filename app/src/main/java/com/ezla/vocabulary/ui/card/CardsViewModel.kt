@@ -296,8 +296,8 @@ class CardsViewModel @Inject constructor(
         val reordered = oldIds.mapNotNull { freshMap[it] }
         val newCards = fresh.filterNot { it.progress.id in oldIds }
         val merged = buildList {
-            addAll(newCards)
             addAll(reordered)
+            addAll(newCards)
         }
         return DeckMergeResult(
             cards = merged,
