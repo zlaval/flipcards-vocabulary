@@ -545,7 +545,18 @@ private fun CardDeck(
     onReviewAnswer: (String, Boolean) -> Unit,
     onCardArrivalHandled: (String) -> Unit,
 ) {
-    val topCard = deck.first()
+    val arrivingCards = remember(deck, state.incomingCardIds) {
+        deck.filter { state.incomingCardIds.contains(it.progress.id) }
+    }
+    val stableDeck = remember(deck, state.incomingCardIds) {
+        deck.filterNot { state.incomingCardIds.contains(it.progress.id) }
+    }
+
+    if (stableDeck.isEmpty()) {
+        return
+    }
+
+    val topCard = stableDeck.first()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val cardWidth = 350.dp
@@ -556,38 +567,20 @@ private fun CardDeck(
     val dismissTarget = with(density) { 420.dp.toPx() }
     val recycleSlideDistance = dismissTarget * 0.7f
     val putBackSettleDistance = with(density) { 28.dp.toPx() }
-    val arrivalDistance = with(density) { 480.dp.toPx() }
-
-    val shouldAnimateArrival = state.incomingCardIds.contains(topCard.progress.id)
-    val arrivalStartOffsetY = if (shouldAnimateArrival) -arrivalDistance else 0f
 
     val offsetX = remember(topCard.progress.id) { Animatable(0f) }
-    val offsetY = remember(topCard.progress.id) { Animatable(arrivalStartOffsetY) }
+    val offsetY = remember(topCard.progress.id) { Animatable(0f) }
     val scale = remember(topCard.progress.id) { Animatable(1f) }
     val zIndex = remember(topCard.progress.id) { Animatable(1f) }
     var isAnimating by remember { mutableStateOf(false) }
     var selectionLocked by remember(topCard.progress.id) { mutableStateOf(false) }
     var reviewFeedback by remember { mutableStateOf<ReviewFeedback?>(null) }
 
-    LaunchedEffect(topCard.progress.id, shouldAnimateArrival) {
-        if (shouldAnimateArrival) {
-            isAnimating = true
-            offsetX.snapTo(0f)
-            offsetY.snapTo(arrivalStartOffsetY)
-            scale.snapTo(1f)
-            zIndex.snapTo(1f)
-            offsetY.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
-            )
-            isAnimating = false
-            onCardArrivalHandled(topCard.progress.id)
-        } else {
-            offsetX.snapTo(0f)
-            offsetY.snapTo(0f)
-            scale.snapTo(1f)
-            zIndex.snapTo(1f)
-        }
+    LaunchedEffect(topCard.progress.id) {
+        offsetX.snapTo(0f)
+        offsetY.snapTo(0f)
+        scale.snapTo(1f)
+        zIndex.snapTo(1f)
     }
 
     val indicatorState by remember(topCard.progress.id) {
@@ -624,13 +617,21 @@ private fun CardDeck(
                 contentAlignment = Alignment.Center
             ) {
                 DeckBackgroundLayers(width = cardWidth, height = cardHeight)
-                DeckBackground(deck = deck, width = cardWidth, height = cardHeight)
+                DeckBackground(deck = stableDeck, width = cardWidth, height = cardHeight)
+                arrivingCards.forEach { card ->
+                    ArrivingCard(
+                        card = card,
+                        cardWidth = cardWidth,
+                        cardHeight = cardHeight,
+                        onArrivalHandled = onCardArrivalHandled
+                    )
+                }
 
                 key(topCard.progress.id) {
                     val indicatorLabel = indicatorState.labelRes?.let { resId -> stringResource(resId) }
-                var cardModifier = Modifier
-                    .width(cardWidth)
-                    .height(cardHeight)
+                    var cardModifier = Modifier
+                        .width(cardWidth)
+                        .height(cardHeight)
                         .graphicsLayer {
                             translationX = offsetX.value
                             translationY = offsetY.value
@@ -774,7 +775,7 @@ private fun CardDeck(
                                 orientation = CardOrientation.FRONT,
                                 indicatorLabel = indicatorLabel,
                                 indicatorAlpha = indicatorState.alpha,
-                                showIndicator = !shouldAnimateArrival
+                                showIndicator = true
                             )
                         },
                         back = {
@@ -783,7 +784,7 @@ private fun CardDeck(
                                 orientation = CardOrientation.BACK,
                                 indicatorLabel = indicatorLabel,
                                 indicatorAlpha = indicatorState.alpha,
-                                showIndicator = !shouldAnimateArrival
+                                showIndicator = true
                             )
                         }
                     )
@@ -1104,5 +1105,45 @@ private suspend fun animateCardReturnToCenter(
         launch { offsetY.animateTo(0f, tween(durationMillis = 220)) }
         launch { scale.animateTo(1f, tween(durationMillis = 220)) }
         launch { zIndex.animateTo(1f, tween(durationMillis = 220)) }
+    }
+}
+
+@Composable
+private fun ArrivingCard(
+    card: CardDTO,
+    cardWidth: Dp,
+    cardHeight: Dp,
+    onArrivalHandled: (String) -> Unit
+) {
+    val density = LocalDensity.current
+    val arrivalDistance = with(density) { 480.dp.toPx() }
+    val settleDistance = with(density) { 28.dp.toPx() }
+
+    val offsetY = remember { Animatable(-arrivalDistance) }
+    val scale = remember { Animatable(1f) }
+
+    LaunchedEffect(card.progress.id) {
+        offsetY.animateTo(
+            targetValue = settleDistance,
+            animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+        )
+        onArrivalHandled(card.progress.id)
+    }
+
+    Box(
+        modifier = Modifier
+            .width(cardWidth)
+            .height(cardHeight)
+            .graphicsLayer {
+                translationY = offsetY.value
+                scaleX = scale.value
+                scaleY = scale.value
+            }
+            .zIndex(-1f)
+    ) {
+        FlashCard(
+            data = card,
+            orientation = CardOrientation.FRONT
+        )
     }
 }
