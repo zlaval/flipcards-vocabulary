@@ -101,11 +101,8 @@ interface ProgressDao {
             d.lexeme AS lexeme,
             d.topic AS topic,
             d.definition AS course_definition,
-            d.example AS course_example,
-            d.synonyms AS course_synonyms,
             s.lexeme AS settings_lexeme,
             s.definition AS settings_definition,
-            s.example AS settings_example,
             lang.flag AS language_flag,
             lang.name AS language_name
         FROM progresses p
@@ -202,14 +199,8 @@ data class WordBankRow(
     val settingsLexeme: String? = null,
     @ColumnInfo(name = "course_definition")
     val courseDefinition: String? = null,
-    @ColumnInfo(name = "course_example")
-    val courseExample: String? = null,
-    @ColumnInfo(name = "course_synonyms")
-    val courseSynonyms: String? = null,
     @ColumnInfo(name = "settings_definition")
     val settingsDefinition: String? = null,
-    @ColumnInfo(name = "settings_example")
-    val settingsExample: String? = null,
     @ColumnInfo(name = "language_flag")
     val languageFlag: String? = null,
     @ColumnInfo(name = "language_name")

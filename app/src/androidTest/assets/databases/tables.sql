@@ -1,87 +1,83 @@
-create table languages
-(
-    code       TEXT    not null
-        primary key,
-    name       TEXT    not null,
-    flag       TEXT    not null,
-    active     INTEGER not null,
-    downloaded INTEGER not null,
-    version    INTEGER not null
+CREATE TABLE IF NOT EXISTS `languages` (
+    `code` TEXT NOT NULL,
+    `name` TEXT NOT NULL,
+    `flag` TEXT NOT NULL,
+    `active` INTEGER NOT NULL DEFAULT 0,
+    `downloaded` INTEGER NOT NULL DEFAULT 0,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(`code`)
 );
 
-create table courses
-(
-    id             TEXT    not null
-        primary key,
-    language_code  TEXT    not null
-        references languages
-            on delete restrict,
-    level          TEXT    not null,
-    topics         TEXT    not null,
-    deck_size      INTEGER not null,
-    "order"        TEXT    not null,
-    frequency_tier TEXT    not null,
-    active_topic   TEXT    not null,
-    active         INTEGER not null,
-    started_at     INTEGER not null
+CREATE TABLE IF NOT EXISTS `courses` (
+    `id` TEXT NOT NULL primary key,
+    `language_code` TEXT NOT NULL,
+    `level` TEXT NOT NULL,
+    `topics` TEXT NOT NULL,
+    `deck_size` INTEGER NOT NULL,
+    `order` TEXT NOT NULL,
+    `frequency_tier` TEXT NOT NULL,
+    `active_topic` TEXT NOT NULL,
+    `active` INTEGER NOT NULL,
+    `started_at` INTEGER NOT NULL,
+    FOREIGN KEY(`language_code`) REFERENCES `languages`(`code`) ON UPDATE NO ACTION ON DELETE RESTRICT
+) ;
+
+CREATE UNIQUE INDEX IF NOT EXISTS `index_courses_language_code_level`
+ON `courses` (`language_code`, `level`);
+
+CREATE TABLE IF NOT EXISTS `dictionary` (
+    `lexeme_code` TEXT NOT NULL,
+    `language_code` TEXT NOT NULL,
+    `lexeme` TEXT NOT NULL,
+    `pos` TEXT,
+    `ipa` TEXT,
+    `definition` TEXT,
+    `level` TEXT NOT NULL,
+    `topic` TEXT NOT NULL,
+    `frequency` INTEGER NOT NULL,
+    PRIMARY KEY(`lexeme_code`, `language_code`),
+    FOREIGN KEY(`language_code`) REFERENCES `languages`(`code`) ON UPDATE NO ACTION ON DELETE RESTRICT
 );
 
-create unique index index_courses_language_code_level
-    on courses (language_code, level);
+-- Index for filtering by level, topic, and frequency
+CREATE INDEX IF NOT EXISTS `index_dictionary_language_code_level_topic_frequency`
+ON `dictionary` (`language_code`, `level`, `topic`, `frequency`);
 
-create table dictionary
-(
-    lexeme_code   TEXT    not null,
-    language_code TEXT    not null
-        references languages
-            on delete restrict,
-    lexeme        TEXT    not null,
-    pos           TEXT,
-    ipa           TEXT,
-    definition    TEXT,
-    level         TEXT    not null,
-    topic         TEXT    not null,
-    frequency     INTEGER not null,
-    primary key (lexeme_code, language_code)
+-- Index for lexeme and language lookups
+CREATE INDEX IF NOT EXISTS `index_dictionary_lexeme_code_language_code`
+ON `dictionary` (`lexeme_code`, `language_code`);
+
+CREATE TABLE IF NOT EXISTS `progresses` (
+    `id` TEXT NOT NULL,
+    `course_id` TEXT NOT NULL,
+    `lexeme_code` TEXT NOT NULL,
+    `language_code` TEXT NOT NULL,
+    `status` TEXT NOT NULL,
+    `last_review` INTEGER NOT NULL,
+    `interval` INTEGER NOT NULL,
+    `streak` INTEGER NOT NULL,
+    `next_review` INTEGER,
+    `status_updated_at` INTEGER,
+    PRIMARY KEY(`id`),
+    FOREIGN KEY(`lexeme_code`, `language_code`) REFERENCES `dictionary`(`lexeme_code`, `language_code`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+    FOREIGN KEY(`course_id`) REFERENCES `courses`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
-create index index_dictionary_language_code_level_topic_frequency
-    on dictionary (language_code, level, topic, frequency);
+-- Unique index for lexeme status
+CREATE UNIQUE INDEX IF NOT EXISTS `index_progresses_lexeme_code_status`
+ON `progresses` (`lexeme_code`, `status`);
 
-create index index_dictionary_lexeme_code_language_code
-    on dictionary (lexeme_code, language_code);
+-- Index for SRS (Spaced Repetition) queries
+CREATE INDEX IF NOT EXISTS `index_progresses_status_next_review`
+ON `progresses` (`status`, `next_review`);
 
-create table progresses
-(
-    id                TEXT    not null
-        primary key,
-    course_id         TEXT    not null
-        references courses
-            on delete cascade,
-    lexeme_code       TEXT    not null,
-    language_code     TEXT    not null,
-    status            TEXT    not null,
-    last_review       INTEGER not null,
-    interval          INTEGER not null,
-    streak            INTEGER not null,
-    next_review       INTEGER,
-    status_updated_at INTEGER,
-    foreign key (lexeme_code, language_code) references dictionary
-        on delete restrict
-);
+-- Index for history/sorting
+CREATE INDEX IF NOT EXISTS `index_progresses_status_updated_at`
+ON `progresses` (`status_updated_at`);
 
-create unique index index_progresses_lexeme_code_status
-    on progresses (lexeme_code, status);
-
-create index index_progresses_status_next_review
-    on progresses (status, next_review);
-
-create index index_progresses_status_updated_at
-    on progresses (status_updated_at);
-
-create table settings
-(
-    id       TEXT not null primary key,
-    language TEXT not null
+CREATE TABLE IF NOT EXISTS `settings` (
+    `id` TEXT NOT NULL,
+    `language` TEXT NOT NULL,
+    PRIMARY KEY(`id`)
 );
 

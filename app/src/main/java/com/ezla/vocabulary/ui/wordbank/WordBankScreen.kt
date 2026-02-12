@@ -334,11 +334,6 @@ private fun WordInfoDialog(
 ) {
     val translation = entry.settingsLexeme
         ?.takeIf { it.isNotBlank() && !it.equals(entry.lexeme, ignoreCase = true) }
-    val synonyms = entry.courseSynonyms
-        ?.split(",", ";")
-        ?.map { it.trim() }
-        ?.filter { it.isNotEmpty() }
-        .orEmpty()
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -383,46 +378,6 @@ private fun WordInfoDialog(
                     style = MaterialTheme.typography.bodyMedium.bump(),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = stringResource(id = R.string.word_bank_example_label),
-                    style = MaterialTheme.typography.labelLarge.bump(),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = entry.courseExample?.takeIf { it.isNotBlank() }?.let(::renderBoldText)
-                        ?: buildAnnotatedString { append("-") },
-                    style = MaterialTheme.typography.bodyLarge.bump(),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                entry.settingsExample?.takeIf { it.isNotBlank() }?.let { exampleTranslation ->
-                    Text(
-                        text = renderBoldText("($exampleTranslation)"),
-                        style = MaterialTheme.typography.bodySmall.bump(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    text = stringResource(id = R.string.word_bank_synonyms_label),
-                    style = MaterialTheme.typography.labelLarge.bump(),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                if (synonyms.isEmpty()) {
-                    Text(
-                        text = "-",
-                        style = MaterialTheme.typography.bodyMedium.bump(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        synonyms.forEach { synonym ->
-                            Text(
-                                text = "• $synonym",
-                                style = MaterialTheme.typography.bodyMedium.bump(),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
 
                 androidx.compose.foundation.layout.Row(
                     modifier = Modifier
@@ -582,31 +537,6 @@ private fun WordBankHeaderRow(
             .fillMaxWidth()
             .padding(horizontal = 6.dp, vertical = 8.dp)
     )
-}
-
-private fun renderBoldText(raw: String): androidx.compose.ui.text.AnnotatedString {
-    return buildAnnotatedString {
-        var index = 0
-        while (index < raw.length) {
-            val start = raw.indexOf("<b>", index, ignoreCase = true)
-            if (start == -1) {
-                append(raw.substring(index))
-                break
-            }
-            append(raw.substring(index, start))
-            val end = raw.indexOf("</b>", start, ignoreCase = true)
-            if (end == -1) {
-                append(raw.substring(start))
-                break
-            }
-            val contentStart = start + 3
-            val content = raw.substring(contentStart, end)
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(content)
-            }
-            index = end + 4
-        }
-    }
 }
 
 private fun TextStyle.bump(delta: TextUnit = 2.sp): TextStyle {

@@ -22,7 +22,7 @@ import com.ezla.vocabulary.data.entity.SettingsEntity
         ProgressEntity::class,
         SettingsEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

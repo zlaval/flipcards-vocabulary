@@ -49,7 +49,6 @@
     <string name="word_bank_info_content_description">Információ</string>
     <string name="word_bank_reschedule_content_description">Ismétlésre besorol</string>
     <string name="word_bank_definition_label">Meghatározás</string>
-    <string name="word_bank_example_label">Példamondat</string>
     <string name="word_bank_close">Bezár</string>
     <string name="home_progress_title">Utolsó 7 nap</string>
     <string name="home_progress_label_review">Memóriában</string>
@@ -80,5 +79,4 @@
     <string name="menu_courses">Courses</string>
     <string name="menu_courses_empty">No courses yet.</string>
     <string name="menu_courses_loading">Loading courses...</string>
-    <string name="word_bank_synonyms_label">Szinonimák</string>
 </resources>

@@ -8,17 +8,14 @@ import androidx.room.PrimaryKey
 import com.ezla.vocabulary.data.IdProvider
 import java.time.Instant
 
-val DefaultCourseEntity = CourseEntity(
-    level = Level.A1,
-    topics = "",
-    activeTopic = Topic.animal,
-)
-
 @Entity(
     tableName = "courses",
     indices = [
-        Index(value = ["language_code", "level"], unique = true),
-        Index("language_code"),
+        Index(
+            value = ["language_code", "level"],
+            unique = true,
+            name = "index_courses_language_code_level"
+        )
     ],
     foreignKeys = [
         ForeignKey(
