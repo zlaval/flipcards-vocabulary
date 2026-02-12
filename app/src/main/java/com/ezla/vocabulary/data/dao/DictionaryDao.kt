@@ -1,8 +1,6 @@
 package com.ezla.vocabulary.data.dao
 
-import androidx.room.ColumnInfo
 import androidx.room.Dao
-import androidx.room.Embedded
 import androidx.room.Query
 import com.ezla.vocabulary.data.entity.DictionaryEntity
 import com.ezla.vocabulary.data.entity.Level
@@ -137,19 +135,3 @@ interface DictionaryDao {
 
 
 }
-
-data class DictionaryWithLocal(
-    @Embedded(prefix = "base_")
-    val base: DictionaryEntity,
-    @Embedded(prefix = "local_")
-    val localization: DictionaryLocalization? = null
-)
-
-data class DictionaryLocalization(
-    @ColumnInfo(name = "lexeme")
-    val lexeme: String? = null,
-    @ColumnInfo(name = "definition")
-    val definition: String? = null,
-    @ColumnInfo(name = "example")
-    val example: String? = null,
-)

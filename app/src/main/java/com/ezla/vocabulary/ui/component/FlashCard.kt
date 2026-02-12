@@ -195,19 +195,6 @@ fun FlashCard(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    val example = data.backWord.example
-                    if (!example.isNullOrBlank()) {
-                        val exampleFontSize = if (example.length > 35) 18.sp else 22.sp
-                        Text(
-                            text = maskBold(example),
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color.Black,
-                            fontSize = exampleFontSize,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-
                     val description = data.backWord.definition
                     if (!description.isNullOrBlank()) {
                         Text(
@@ -242,96 +229,12 @@ fun FlashCard(
                             fontWeight = FontWeight.Medium
                         )
                     }
-
-                    val courseExample = data.backWord.example
-                    if (!courseExample.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        val exampleFontSize = if (courseExample.length > 35) 18.sp else 22.sp
-                        Text(
-                            text = renderBoldExample(courseExample),
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color.Black,
-                            fontSize = exampleFontSize,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-
-                    val translatedExample = data.frontWord.example?.let { stripBoldTags(it).trim() }
-                    if (!translatedExample.isNullOrBlank()) {
-                        Text(
-                            text = "($translatedExample)",
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color.Black,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
                 }
 
             }
         }
 
     }
-}
-
-private fun maskBold(raw: String): String {
-    val result = StringBuilder()
-    var index = 0
-    val lower = raw.lowercase()
-    while (true) {
-        val start = lower.indexOf("<b>", index)
-        if (start == -1) {
-            result.append(raw.substring(index))
-            break
-        }
-        result.append(raw.substring(index, start))
-        val end = lower.indexOf("</b>", start)
-        if (end == -1) {
-            result.append(raw.substring(start))
-            break
-        }
-       // val contentStart = start + 3
-        //val content = raw.substring(contentStart, end)
-        val underlineLength = 2// content.length.coerceAtLeast(3)
-        result.append("_".repeat(underlineLength))
-        index = end + 4
-    }
-    return result.toString()
-}
-
-private fun renderBoldExample(raw: String): androidx.compose.ui.text.AnnotatedString {
-    return buildAnnotatedString {
-        var index = 0
-        val lower = raw.lowercase()
-        while (index < raw.length) {
-            val start = lower.indexOf("<b>", index)
-            if (start == -1) {
-                append(raw.substring(index))
-                break
-            }
-            append(raw.substring(index, start))
-
-            val end = lower.indexOf("</b>", start)
-            if (end == -1) {
-                append(raw.substring(start))
-                break
-            }
-
-            val contentStart = start + 3
-            val content = raw.substring(contentStart, end)
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(content)
-            }
-            index = end + 4
-        }
-    }
-}
-
-private fun stripBoldTags(raw: String): String {
-    return raw
-        .replace("<b>", "", ignoreCase = true)
-        .replace("</b>", "", ignoreCase = true)
 }
 
 private fun parseTopicColor(value: String): Color {

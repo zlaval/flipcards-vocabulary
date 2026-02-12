@@ -76,14 +76,8 @@ data class DictionaryEntity(
     @ColumnInfo(name = "ipa")
     val ipa: String? = null,
 
-    @ColumnInfo(name = "example")
-    val example: String? = null,
-
     @ColumnInfo(name = "definition")
     val definition: String? = null,
-
-    @ColumnInfo(name = "synonyms")
-    val synonyms: String? = null,
 
     @ColumnInfo(name = "level")
     val level: Level,
@@ -93,9 +87,6 @@ data class DictionaryEntity(
 
     @ColumnInfo(name = "frequency")
     val frequency: Int,
-
-    @ColumnInfo(name = "audio_url")
-    val audioUrl: String? = null
 
 )
 
