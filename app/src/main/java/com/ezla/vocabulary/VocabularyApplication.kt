@@ -2,6 +2,7 @@ package com.ezla.vocabulary
 
 import android.app.Application
 import com.ezla.vocabulary.data.settings.SettingsInitializer
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -22,5 +23,6 @@ class VocabularyApplication : Application() {
         applicationScope.launch {
             settingsInitializer.ensureDefaults()
         }
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
     }
 }

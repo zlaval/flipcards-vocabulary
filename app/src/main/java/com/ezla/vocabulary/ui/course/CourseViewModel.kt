@@ -7,6 +7,7 @@ import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
 import com.ezla.vocabulary.data.entity.Order
 import com.ezla.vocabulary.data.entity.Topic
+import com.ezla.vocabulary.analytics.AnalyticsManager
 import com.ezla.vocabulary.data.entity.toSqlListLiteral
 import com.ezla.vocabulary.data.repository.HomeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +50,7 @@ data class CourseUiState(
 @HiltViewModel
 class CourseViewModel @Inject constructor(
     private val repository: HomeRepository,
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CourseUiState())
@@ -177,6 +179,7 @@ class CourseViewModel @Inject constructor(
         val activeTopic = orderedTopics.firstOrNull() ?: Topic.animal
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
+            analyticsManager.trackNewCourse(languageCode, level.name)
             runCatching {
                 repository.saveCourse(
                     languageCode = languageCode,
