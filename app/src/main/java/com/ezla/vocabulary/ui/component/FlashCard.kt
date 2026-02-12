@@ -167,69 +167,51 @@ fun FlashCard(
                 //OK till this
                 Spacer(modifier = Modifier.height(16.dp))
 
+
                 //body
-                if (orientation == CardOrientation.FRONT) {
-                    //FRONT
-                    Text(
-                        text = data.frontWord.lexeme,
-                        modifier = Modifier.fillMaxWidth(),
-                        color = color,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 40.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Diamond,
-                            contentDescription = null,
-                            tint = Color.Black,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    val description = data.backWord.definition
-                    if (!description.isNullOrBlank()) {
-                        Text(
-                            text = "[$description]",
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color.Black,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                val wordData = if (orientation == CardOrientation.FRONT) {
+                    data.frontWord
                 } else {
-                    //BACK
+                    data.backWord
+                }
+                val fontSize = if (wordData.lexeme.length > 15) 35.sp else 40.sp
+
+                //FRONT
+                Column(
+                    modifier = Modifier.weight(.4f),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
-                        text = data.backWord.lexeme,
+                        text = wordData.lexeme,
                         modifier = Modifier.fillMaxWidth(),
                         color = color,
-                        fontSize = 34.sp,
+                        fontSize = fontSize,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         lineHeight = 40.sp
                     )
-
-                    val ipaText = data.backWord.ipa
-                    if (ipaText?.isNotBlank() == true) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = ipaText,
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            color = color.copy(alpha = 0.8f),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = wordData.ipa ?: "",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        color = color.copy(alpha = 0.8f),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
+
+                val description = wordData.definition
+                Text(
+                    text = description ?: "",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp, start = 16.dp, end = 16.dp),
+                    color = Color.Black,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Center
+                )
 
             }
         }
