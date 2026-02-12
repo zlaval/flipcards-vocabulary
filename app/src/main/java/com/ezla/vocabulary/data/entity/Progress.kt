@@ -13,10 +13,13 @@ import kotlin.random.Random
 @Entity(
     tableName = "progresses",
     indices = [
-        Index(value = ["lexeme_code", "status"], unique = true),
-        Index(value = ["status", "next_review"]),
-        Index(value = ["status"]),
-        Index(value = ["status_updated_at"]),
+        Index(
+            value = ["lexeme_code", "status"],
+            unique = true,
+            name = "index_progresses_lexeme_code_status"
+        ),
+        Index(value = ["status", "next_review"], name = "index_progresses_status_next_review"),
+        Index(value = ["status_updated_at"], name = "index_progresses_status_updated_at"),
     ],
     foreignKeys = [
         ForeignKey(

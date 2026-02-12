@@ -47,8 +47,14 @@ import androidx.room.Index
     tableName = "dictionary",
     primaryKeys = ["lexeme_code", "language_code"],
     indices = [
-        Index(value = ["language_code", "level", "topic", "frequency"]),
-        Index(value = ["lexeme_code", "language_code"]),
+        Index(
+            value = ["language_code", "level", "topic", "frequency"],
+            name = "index_dictionary_language_code_level_topic_frequency"
+        ),
+        Index(
+            value = ["lexeme_code", "language_code"],
+            name = "index_dictionary_lexeme_code_language_code"
+        ),
     ],
     foreignKeys = [
         ForeignKey(
@@ -88,7 +94,7 @@ data class DictionaryEntity(
     @ColumnInfo(name = "frequency")
     val frequency: Int,
 
-)
+    )
 
 enum class Level {
     A1, A2, B1, B2, C1, C2
