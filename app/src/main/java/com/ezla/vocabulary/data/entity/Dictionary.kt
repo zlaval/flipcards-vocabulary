@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AirportShuttle
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Celebration
@@ -97,7 +98,7 @@ data class DictionaryEntity(
     )
 
 enum class Level {
-    A1, A2, B1, B2, C1, C2
+    A1, A2, B1, B2, C1, C2, CUS
 }
 
 enum class Topic(
@@ -141,7 +142,8 @@ enum class Topic(
     event("Event", "#8E24AA", "ic_event"),
     generics("Generics", "#9E9E9E", "ic_general"),
     appearance("Appearance", "#78909C", "ic_style"),
-    color("Color", "#F9A825", "ic_palette");
+    color("Color", "#F9A825", "ic_palette"),
+    custom("Custom","#088F8F","ic_custom");
 
 
     fun getIcon(): ImageVector {
@@ -182,6 +184,7 @@ enum class Topic(
             "ic_general" -> Icons.Filled.Category
             "ic_style" -> Icons.Filled.Style
             "ic_palette" -> Icons.Filled.Palette
+            "ic_custom" -> Icons.Filled.Album
 
             // fallback
             else -> Icons.AutoMirrored.Filled.Help
@@ -221,6 +224,8 @@ fun DictionaryEntity.toFrequencyTier(): FrequencyTier {
             score == 2 -> FrequencyTier.COMMON
             else -> FrequencyTier.RARE
         }
+
+        Level.CUS -> FrequencyTier.ALL
     }
 }
 
