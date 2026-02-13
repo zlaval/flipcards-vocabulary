@@ -433,6 +433,13 @@ class DefaultCardRepository @Inject constructor(
                 FrequencyTier.RARE -> FrequencyBounds(min = null, max = 1)
                 FrequencyTier.ALL -> null
             }
+
+            Level.CUS -> when (tier) {
+                FrequencyTier.CORE -> null
+                FrequencyTier.COMMON -> null
+                FrequencyTier.RARE -> null
+                FrequencyTier.ALL -> null
+            }
         }
     }
 
