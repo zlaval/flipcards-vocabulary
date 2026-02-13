@@ -250,6 +250,10 @@ private fun BasicsContent(
             val occupiedLevels = selectedLanguageKey?.let { key ->
                 state.occupiedLevelsByLanguage[key].orEmpty()
             }.orEmpty()
+
+            val standardLevels = state.levelOptions.filter { it.key != Level.CUS }
+            val customLevel = state.levelOptions.find { it.key == Level.CUS }
+
             if (state.levelOptions.isEmpty()) {
                 Text(
                     text = stringResource(R.string.course_levels_empty),
@@ -258,7 +262,7 @@ private fun BasicsContent(
                 )
             } else {
                 ButtonGrid(
-                    items = state.levelOptions,
+                    items = standardLevels,
                     columns = 2,
                     isEnabled = { option ->
                         selectedLanguageKey != null && option.key !in occupiedLevels
@@ -271,6 +275,19 @@ private fun BasicsContent(
                         onClick = { onLevelSelected(option.key) },
                         modifier = buttonModifier,
                         enabled = enabled
+                    )
+                }
+
+                if (customLevel != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    val isCustomSelected = state.selectedLevel == Level.CUS
+                    val isEnabled = selectedLanguageKey != null
+                    SelectableButton(
+                        text = stringResource(R.string.course_level_custom),
+                        selected = isCustomSelected,
+                        onClick = { onLevelSelected(Level.CUS) },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = isEnabled
                     )
                 }
             }
@@ -291,15 +308,18 @@ private fun BasicsContent(
         }
 
         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+            val isCustomSelected = state.selectedLevel == Level.CUS
             ButtonGrid(
                 items = state.frequencyOptions,
-                columns = 2
-            ) { tier, _, buttonModifier ->
+                columns = 2,
+                isEnabled = { !isCustomSelected }
+            ) { tier, enabled, buttonModifier ->
                 SelectableButton(
                     text = stringResource(tier.labelRes()),
                     selected = state.selectedFrequency == tier,
                     onClick = { onFrequencySelected(tier) },
-                    modifier = buttonModifier
+                    modifier = buttonModifier,
+                    enabled = enabled
                 )
             }
         }
@@ -318,6 +338,8 @@ private fun DetailsContent(
     val scrollState = rememberScrollState()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
+    val isCustomSelected = state.selectedLevel == Level.CUS
+
     Column(
         modifier = modifier
             .verticalScroll(scrollState),
@@ -326,13 +348,15 @@ private fun DetailsContent(
         SelectionSection(title = stringResource(R.string.course_section_order)) {
             ButtonGrid(
                 items = state.orderOptions,
-                columns = 3
-            ) { order, _, buttonModifier ->
+                columns = 3,
+                isEnabled = { !isCustomSelected }
+            ) { order, enabled, buttonModifier ->
                 SelectableButton(
                     text = stringResource(order.labelRes()),
                     selected = state.selectedOrder == order,
                     onClick = { onOrderSelected(order) },
-                    modifier = buttonModifier
+                    modifier = buttonModifier,
+                    enabled = enabled
                 )
             }
         }
@@ -348,7 +372,8 @@ private fun DetailsContent(
                 ) {
                     Checkbox(
                         checked = allSelected,
-                        onCheckedChange = { onTopicsAllToggle(it) }
+                        onCheckedChange = { onTopicsAllToggle(it) },
+                        enabled = !isCustomSelected
                     )
                     Text(
                         text = stringResource(R.string.course_topics_all),
@@ -362,7 +387,8 @@ private fun DetailsContent(
                 selectedTopics = state.selectedTopics,
                 onToggle = onTopicToggle,
                 onMove = onTopicMove,
-                maxHeight = filterListHeight
+                maxHeight = filterListHeight,
+                enabled = !isCustomSelected
             )
         }
     }
@@ -375,7 +401,8 @@ private fun ReorderableTopicList(
     onToggle: (Topic) -> Unit,
     onMove: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
-    maxHeight: Dp = 320.dp
+    maxHeight: Dp = 320.dp,
+    enabled: Boolean = true
 ) {
     if (topics.isEmpty()) {
         Box(
@@ -408,11 +435,12 @@ private fun ReorderableTopicList(
             TopicRow(
                 topic = topic,
                 selected = selectedTopics.contains(topic),
-                canMoveUp = index > 0,
-                canMoveDown = index < lastIndex,
+                canMoveUp = index > 0 && enabled,
+                canMoveDown = index < lastIndex && enabled,
                 onToggle = { onToggle(topic) },
                 onMoveUp = { onMove(index, index - 1) },
-                onMoveDown = { onMove(index, index + 1) }
+                onMoveDown = { onMove(index, index + 1) },
+                enabled = enabled
             )
         }
     }
@@ -427,7 +455,8 @@ private fun TopicRow(
     onToggle: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean
 ) {
     Row(
         modifier = modifier
@@ -438,7 +467,8 @@ private fun TopicRow(
     ) {
         Checkbox(
             checked = selected,
-            onCheckedChange = { onToggle() }
+            onCheckedChange = { onToggle() },
+            enabled = enabled
         )
         Text(
             text = topic.displayName,

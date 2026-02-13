@@ -1,12 +1,32 @@
 package com.ezla.vocabulary.data.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.ezla.vocabulary.data.entity.DictionaryEntity
 import com.ezla.vocabulary.data.entity.Level
 
 @Dao
 interface DictionaryDao {
+
+    @Query(
+        """
+        SELECT COUNT(*)
+        FROM dictionary
+        WHERE language_code = :languageCode
+          AND LOWER(lexeme) = LOWER(:lexeme)
+          AND level = :level
+        """
+    )
+    suspend fun countByLanguageAndLexemeAndLevel(
+        languageCode: String,
+        lexeme: String,
+        level: Level
+    ): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(items: List<DictionaryEntity>)
 
     @Query(
         """

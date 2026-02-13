@@ -84,7 +84,15 @@ class CourseViewModel @Inject constructor(
                 ?: return@update state
             val occupied = state.occupiedLevelsByLanguage[languageKey].orEmpty()
             if (occupied.contains(level)) return@update state
-            state.copy(selectedLevel = level)
+
+            if (level == Level.CUS) {
+                state.copy(
+                    selectedLevel = level,
+                    selectedFrequency = FrequencyTier.ALL
+                )
+            } else {
+                state.copy(selectedLevel = level)
+            }
         }
     }
 
@@ -152,7 +160,18 @@ class CourseViewModel @Inject constructor(
     fun onNextStep() {
         val current = _uiState.value
         if (!current.isBasicsValid()) return
-        _uiState.update { it.copy(step = CourseStep.Details) }
+
+        _uiState.update { state ->
+            if (state.selectedLevel == Level.CUS) {
+                state.copy(
+                    step = CourseStep.Details,
+                    selectedOrder = Order.Alphabetical,
+                    selectedTopics = state.topicOptions.toSet()
+                )
+            } else {
+                state.copy(step = CourseStep.Details)
+            }
+        }
     }
 
     fun onBackStep() {
