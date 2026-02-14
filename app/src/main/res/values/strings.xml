@@ -79,4 +79,11 @@
     <string name="menu_courses">Courses</string>
     <string name="menu_courses_empty">No courses yet.</string>
     <string name="menu_courses_loading">Loading courses...</string>
+    <string name="menu_custom_directory">Custom directory</string>
+    <string name="import_csv_title">Import Custom Words</string>
+    <string name="import_csv_description">Upload a CSV file with the following header:\nlanguage_1,language_2,word_1,word_2</string>
+    <string name="import_csv_button">Select CSV File</string>
+    <string name="import_success">Import successful!</string>
+    <string name="import_error">Import failed.</string>
+    <string name="course_level_custom">Custom</string>
 </resources>

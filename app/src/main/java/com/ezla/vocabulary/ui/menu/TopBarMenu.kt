@@ -11,17 +11,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,9 +74,19 @@ fun Menu(
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     var topMenuExpanded by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
     val showSettings = route == Routes.Card
     val showCourseFlags = route == Routes.Card && courseFlags != null
     val menuState by viewModel.uiState.collectAsState()
+
+    if (showImportDialog) {
+        ImportCustomDictionaryDialog(
+            onDismiss = { showImportDialog = false },
+            onImport = viewModel::onImportCsv,
+            importStatus = menuState.importStatus,
+            onResetStatus = viewModel::resetImportStatus
+        )
+    }
 
     CenterAlignedTopAppBar(
         title = {
@@ -195,6 +213,24 @@ fun Menu(
                 )
 
                 HorizontalDivider()
+
+                DropdownMenuItem(
+                    text = {
+                        Text(text = stringResource(id = R.string.menu_custom_directory))
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Folder,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        topMenuExpanded = false
+                        showImportDialog = true
+                    }
+                )
+
+                HorizontalDivider()
                 CoursePickerMenu(
                     state = menuState,
                     onCourseSelected = { course ->
@@ -218,6 +254,83 @@ fun Menu(
             }
         }
     }
+}
+
+@Composable
+private fun ImportCustomDictionaryDialog(
+    onDismiss: () -> Unit,
+    onImport: (Uri) -> Unit,
+    importStatus: ImportStatus,
+    onResetStatus: () -> Unit
+) {
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onImport(uri)
+        }
+    }
+
+    if (importStatus == ImportStatus.Success) {
+        AlertDialog(
+            onDismissRequest = {
+                onResetStatus()
+                onDismiss()
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onResetStatus()
+                    onDismiss()
+                }) {
+                    Text("OK")
+                }
+            },
+            title = { Text(stringResource(R.string.import_success)) },
+            text = { Text(stringResource(R.string.import_success)) }
+        )
+        return
+    }
+
+    if (importStatus == ImportStatus.Error) {
+        AlertDialog(
+            onDismissRequest = { onResetStatus() },
+            confirmButton = {
+                TextButton(onClick = { onResetStatus() }) {
+                    Text("OK")
+                }
+            },
+            title = { Text(stringResource(R.string.import_error)) },
+            text = { Text(stringResource(R.string.import_error)) }
+        )
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = { launcher.launch("text/*") },
+                enabled = importStatus != ImportStatus.Loading
+            ) {
+                if (importStatus == ImportStatus.Loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                } else {
+                    Text(stringResource(R.string.import_csv_button))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_cancel))
+            }
+        },
+        title = { Text(stringResource(R.string.import_csv_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.import_csv_description))
+            }
+        }
+    )
 }
 
 @Composable

@@ -8,6 +8,8 @@ import com.ezla.vocabulary.data.dao.ProgressDao
 import com.ezla.vocabulary.data.dao.ProgressStatusHistoryRow
 import com.ezla.vocabulary.data.dao.SettingsDao
 import com.ezla.vocabulary.data.entity.CourseEntity
+import com.ezla.vocabulary.data.IdProvider
+import com.ezla.vocabulary.data.entity.DictionaryEntity
 import com.ezla.vocabulary.data.entity.FrequencyTier
 import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
@@ -57,6 +59,8 @@ interface HomeRepository {
         order: Order,
         frequencyTier: FrequencyTier,
     )
+
+    suspend fun importCustomDictionary(lines: List<String>)
 
 }
 
@@ -189,6 +193,65 @@ class DefaultHomeRepository @Inject constructor(
         } else {
             val updated = current.copy(language = normalized)
             settingsDao.update(updated)
+        }
+    }
+
+    override suspend fun importCustomDictionary(lines: List<String>) {
+        val dataRows = lines.drop(1).filter { it.isNotBlank() }
+
+        dataRows.forEach { row ->
+            val parts = row.split(",").map { it.trim() }
+            if (parts.size >= 4) {
+                val l1Code = parts[0]
+                val l2Code = parts[1]
+                val w1 = parts[2]
+                val w2 = parts[3]
+
+                ensureLanguageActive(l1Code)
+                ensureLanguageActive(l2Code)
+
+                val w1Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l1Code, w1, Level.CUS) > 0
+                val w2Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l2Code, w2, Level.CUS) > 0
+
+                if (!w1Exists && !w2Exists) {
+                    val lexemeCode = IdProvider.newId()
+                    val d1 = DictionaryEntity(
+                        lexemeCode = lexemeCode,
+                        languageCode = l1Code,
+                        lexeme = w1,
+                        level = Level.CUS,
+                        topic = Topic.custom,
+                        frequency = 10
+                    )
+                    val d2 = DictionaryEntity(
+                        lexemeCode = lexemeCode,
+                        languageCode = l2Code,
+                        lexeme = w2,
+                        level = Level.CUS,
+                        topic = Topic.custom,
+                        frequency = 10
+                    )
+                    dictionaryDao.insertAll(listOf(d1, d2))
+                }
+            }
+        }
+    }
+
+    private suspend fun ensureLanguageActive(code: String) {
+        val existing = languageDao.findByCode(code)
+        if (existing == null) {
+            val flag = code.uppercase(Locale.ROOT)
+            val entity = LanguageEntity(
+                code = code,
+                name = code,
+                flag = flag,
+                active = true,
+                downloaded = true
+            )
+            languageDao.insert(entity)
+        } else if (!existing.active || !existing.downloaded) {
+            val updated = existing.copy(active = true, downloaded = true)
+            languageDao.update(updated)
         }
     }
 
