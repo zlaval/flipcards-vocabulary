@@ -80,8 +80,11 @@
     <string name="menu_courses_empty">Még nincs elindított tanfolyamod.</string>
     <string name="menu_courses_loading">Tanfolyamok betöltése...</string>
     <string name="menu_custom_directory">Saját szókincs</string>
-    <string name="import_csv_title">Szavak importálása</string>
-    <string name="import_csv_description">Tölts fel egy CSV fájlt az alábbi fejléccel az első sorban:\nlanguage_1,language_2,word_1,word_2</string>
+    <string name="import_csv_title">Töltsd fel a szavaidat</string>
+    <string name="import_csv_description">Tölts fel egy CSV fájlt, amely tartalmazza a saját szavaidat. A fájl első sorának (fejléc) pontosan meg kell egyeznie az alábbi példával:</string>
+    <string name="import_csv_header">language_1,language_2,word_1,word_2</string>
+    <string name="import_csv_example_1">en,de,apple,Apfel</string>
+    <string name="import_csv_example_2">en,de,car,Auto</string>
     <string name="import_csv_button">CSV fájl kiválasztása</string>
     <string name="import_success">Sikeres importálás!</string>
     <string name="import_error">Sikertelen importálás.</string>
