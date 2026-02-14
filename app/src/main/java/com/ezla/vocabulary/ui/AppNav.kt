@@ -60,6 +60,8 @@ fun AppNav(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val normalizedRoute = currentRoute?.substringBefore("?") ?: ""
+    val currentCourseId = navBackStackEntry?.arguments?.getString(Routes.NavCourseId)
+
     var showSettingsDialog by remember { mutableStateOf(false) }
     var cardsTopBarFlags by remember { mutableStateOf<CourseTopBarFlags?>(null) }
     var courseTopBarLevel by remember { mutableStateOf<Level?>(null) }
@@ -86,7 +88,8 @@ fun AppNav(
                 onSettingsClick = { showSettingsDialog = true },
                 onProfileClick = { showProfileDialog = true },
                 courseFlags = if (normalizedRoute == Routes.Card) cardsTopBarFlags else null,
-                courseLevel = if (normalizedRoute == Routes.Course || normalizedRoute == Routes.Card) courseTopBarLevel else null
+                courseLevel = if (normalizedRoute == Routes.Course || normalizedRoute == Routes.Card) courseTopBarLevel else null,
+                currentCourseId = currentCourseId
             )
         }
     ) { paddingValues ->

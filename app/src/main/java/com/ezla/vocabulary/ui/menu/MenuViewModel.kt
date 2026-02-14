@@ -107,8 +107,21 @@ class MenuViewModel @Inject constructor(
             }
         }
     }
+
+    fun deleteCourse(courseId: String) {
+        viewModelScope.launch {
+            runCatching {
+                repository.deleteCourse(courseId)
+            }.onSuccess {
+                _events.emit(MenuEvent.NavigateHome)
+            }.onFailure {
+                it.printStackTrace()
+            }
+        }
+    }
 }
 
 sealed interface MenuEvent {
     data class NavigateToCourse(val courseId: String) : MenuEvent
+    data object NavigateHome : MenuEvent
 }

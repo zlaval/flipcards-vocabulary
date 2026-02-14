@@ -86,4 +86,8 @@
     <string name="import_success">Sikeres importálás!</string>
     <string name="import_error">Sikertelen importálás.</string>
     <string name="course_level_custom">Saját szókincs</string>
+    <string name="menu_delete_course">Tanfolyam törlése</string>
+    <string name="delete_course_confirmation_title">Tanfolyam törlése</string>
+    <string name="delete_course_confirmation_message">Biztosan törölni szeretnéd a tanfolyamot és az összes elért eredményedet?</string>
+    <string name="delete_course_button">Törlés</string>
 </resources>
