@@ -35,8 +35,10 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.Tour
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.room.ColumnInfo
@@ -184,7 +186,7 @@ enum class Topic(
             "ic_general" -> Icons.Filled.Category
             "ic_style" -> Icons.Filled.Style
             "ic_palette" -> Icons.Filled.Palette
-            "ic_custom" -> Icons.Filled.Album
+            "ic_custom" -> Icons.Filled.StarRate
 
             // fallback
             else -> Icons.AutoMirrored.Filled.Help

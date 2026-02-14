@@ -241,6 +241,22 @@ fun Menu(
                     }
                 )
 
+                DropdownMenuItem(
+                    text = {
+                        Text(text = stringResource(id = R.string.menu_custom_directory))
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Folder,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        topMenuExpanded = false
+                        showImportDialog = true
+                    }
+                )
+
                 HorizontalDivider()
 
                 if (route == Routes.Card) {
@@ -264,23 +280,7 @@ fun Menu(
                     HorizontalDivider()
                 }
 
-                DropdownMenuItem(
-                    text = {
-                        Text(text = stringResource(id = R.string.menu_custom_directory))
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Folder,
-                            contentDescription = null
-                        )
-                    },
-                    onClick = {
-                        topMenuExpanded = false
-                        showImportDialog = true
-                    }
-                )
 
-                HorizontalDivider()
                 CoursePickerMenu(
                     state = menuState,
                     onCourseSelected = { course ->
