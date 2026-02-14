@@ -40,6 +40,9 @@ interface CourseDao {
     @Query("SELECT * FROM courses WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): CourseEntity?
 
+    @Query("DELETE FROM courses WHERE id = :id")
+    suspend fun deleteById(id: String)
+
     @Transaction
     suspend fun replaceActive(entity:CourseEntity) {
         deactivateAll()

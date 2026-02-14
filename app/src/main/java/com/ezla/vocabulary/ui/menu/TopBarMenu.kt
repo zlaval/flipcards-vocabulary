@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
@@ -72,12 +73,40 @@ fun Menu(
     courseFlags: CourseTopBarFlags? = null,
     courseLevel: Level? = null,
     viewModel: MenuViewModel = hiltViewModel(),
+    currentCourseId: String? = null
 ) {
     var topMenuExpanded by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
     val showSettings = route == Routes.Card
     val showCourseFlags = route == Routes.Card && courseFlags != null
     val menuState by viewModel.uiState.collectAsState()
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text(stringResource(R.string.delete_course_confirmation_title)) },
+            text = { Text(stringResource(R.string.delete_course_confirmation_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val targetId = currentCourseId ?: menuState.activeCourseId
+                        if (targetId != null) {
+                            viewModel.deleteCourse(targetId)
+                        }
+                        showDeleteConfirmation = false
+                    }
+                ) {
+                    Text(stringResource(R.string.delete_course_button), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            }
+        )
+    }
 
     if (showImportDialog) {
         ImportCustomDictionaryDialog(
@@ -214,6 +243,27 @@ fun Menu(
 
                 HorizontalDivider()
 
+                if (route == Routes.Card) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(text = stringResource(id = R.string.menu_delete_course), color = MaterialTheme.colorScheme.error)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        onClick = {
+                            topMenuExpanded = false
+                            showDeleteConfirmation = true
+                        }
+                    )
+
+                    HorizontalDivider()
+                }
+
                 DropdownMenuItem(
                     text = {
                         Text(text = stringResource(id = R.string.menu_custom_directory))
@@ -248,6 +298,12 @@ fun Menu(
             when (event) {
                 is MenuEvent.NavigateToCourse -> {
                     navController.navigate(Routes.cardRoute(event.courseId)) {
+                        launchSingleTop = true
+                    }
+                }
+                is MenuEvent.NavigateHome -> {
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
                         launchSingleTop = true
                     }
                 }

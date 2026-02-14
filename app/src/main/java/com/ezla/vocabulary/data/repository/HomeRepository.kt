@@ -62,6 +62,7 @@ interface HomeRepository {
 
     suspend fun importCustomDictionary(lines: List<String>)
 
+    suspend fun deleteCourse(courseId: String)
 }
 
 @Singleton
@@ -194,6 +195,10 @@ class DefaultHomeRepository @Inject constructor(
             val updated = current.copy(language = normalized)
             settingsDao.update(updated)
         }
+    }
+
+    override suspend fun deleteCourse(courseId: String) {
+        courseDao.deleteById(courseId)
     }
 
     override suspend fun importCustomDictionary(lines: List<String>) {
