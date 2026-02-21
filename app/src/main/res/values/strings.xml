@@ -1,5 +1,5 @@
 ﻿<resources>
-    <string name="app_name">Flashcards</string>
+    <string name="app_name">Flipcards</string>
     <string name="course_section_language">Languages</string>
     <string name="course_languages_empty">No languages available.</string>
     <string name="course_section_level">Level</string>
