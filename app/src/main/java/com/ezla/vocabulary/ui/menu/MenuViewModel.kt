@@ -73,13 +73,13 @@ class MenuViewModel @Inject constructor(
         }
     }
 
-    fun onImportCsv(uri: Uri) {
+    fun onImportCsv(uri: Uri, collectionName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             _importStatus.value = ImportStatus.Loading
             runCatching {
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     val lines = inputStream.bufferedReader().readLines()
-                    repository.importCustomDictionary(lines)
+                    repository.importCustomDictionary(lines, collectionName)
                 }
             }.onSuccess {
                 _importStatus.value = ImportStatus.Success

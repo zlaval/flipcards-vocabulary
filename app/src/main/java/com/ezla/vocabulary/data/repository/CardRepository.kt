@@ -299,6 +299,7 @@ class DefaultCardRepository @Inject constructor(
                 level = filters.level,
                 languageCode = filters.languageCode,
                 topics = filters.topicsForQuery,
+                customCollectionId = filters.customCollectionId,
                 minFrequency = filters.minFrequency,
                 maxFrequency = filters.maxFrequency,
             )
@@ -334,6 +335,7 @@ class DefaultCardRepository @Inject constructor(
             level = course.level,
             languageCode = course.languageCode,
             orderedTopics = resolvedOrderedTopics,
+            customCollectionId = if (course.level == Level.CUS) course.id else null,
             topicsForQuery = topicsForQuery,
             minFrequency = bounds?.min,
             maxFrequency = bounds?.max
@@ -352,6 +354,7 @@ class DefaultCardRepository @Inject constructor(
                 level = filters.level,
                 languageCode = filters.languageCode,
                 topics = filters.topicsForQuery,
+                customCollectionId = filters.customCollectionId,
                 minFrequency = filters.minFrequency,
                 maxFrequency = filters.maxFrequency,
                 limit = limit
@@ -361,6 +364,7 @@ class DefaultCardRepository @Inject constructor(
                 level = filters.level,
                 languageCode = filters.languageCode,
                 topics = filters.topicsForQuery,
+                customCollectionId = filters.customCollectionId,
                 minFrequency = filters.minFrequency,
                 maxFrequency = filters.maxFrequency,
                 limit = limit
@@ -383,6 +387,7 @@ class DefaultCardRepository @Inject constructor(
                 level = filters.level,
                 languageCode = filters.languageCode,
                 topics = listOf(topic),
+                customCollectionId = filters.customCollectionId,
                 minFrequency = filters.minFrequency,
                 maxFrequency = filters.maxFrequency,
                 limit = remaining
@@ -447,6 +452,7 @@ class DefaultCardRepository @Inject constructor(
         val level: Level,
         val languageCode: String,
         val orderedTopics: List<String>,
+        val customCollectionId: String?,
         val topicsForQuery: List<String>,
         val minFrequency: Int?,
         val maxFrequency: Int?,

@@ -1,0 +1,16 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/entity/Course.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/entity/Course.kt
+@@ -10,6 +10,13 @@
+
+ @Entity(
+     tableName = "courses",
++    indices = [
++        Index(
++            value = ["language_code", "level", "custom_name"],
++            unique = true,
++            name = "index_courses_language_code_level"
++        )
++    ],
+     foreignKeys = [
+         ForeignKey(
+             entity = LanguageEntity::class,

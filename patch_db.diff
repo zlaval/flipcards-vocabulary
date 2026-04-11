@@ -1,0 +1,20 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/AppDatabase.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/AppDatabase.kt
+@@ -1,6 +1,8 @@
+ package com.ezla.vocabulary.data
+
+ import androidx.room.Database
++import androidx.room.migration.Migration
++import androidx.sqlite.db.SupportSQLiteDatabase
+ import androidx.room.RoomDatabase
+ import com.ezla.vocabulary.data.dao.CourseDao
+ import com.ezla.vocabulary.data.dao.DictionaryDao
+@@ -18,7 +20,7 @@
+         ProgressEntity::class,
+         SettingsEntity::class
+     ],
+-    version = 2,
++    version = 3,
+     exportSchema = true,
+ )
+ abstract class AppDatabase : RoomDatabase() {

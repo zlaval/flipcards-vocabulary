@@ -1,0 +1,44 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
+@@ -402,13 +402,34 @@
+                     style = MaterialTheme.typography.bodyMedium
+                 )
+
+-                OutlinedTextField(
+-                    value = collectionName,
+-                    onValueChange = { collectionName = it },
+-                    label = { Text("Collection Name") },
+-                    singleLine = true,
+-                    modifier = Modifier.fillMaxWidth()
+-                )
++                ExposedDropdownMenuBox(
++                    expanded = expanded,
++                    onExpandedChange = { expanded = it }
++                ) {
++                    OutlinedTextField(
++                        value = collectionName,
++                        onValueChange = { collectionName = it; expanded = true },
++                        label = { Text("Collection Name") },
++                        singleLine = true,
++                        modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable, true),
++                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
++                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
++                    )
++
++                    if (courses.isNotEmpty()) {
++                        val filteredCourses = courses.filter { it.customName?.contains(collectionName, ignoreCase = true) == true || collectionName.isEmpty() }.distinctBy { it.customName }
++                        if (filteredCourses.isNotEmpty()) {
++                            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
++                                filteredCourses.forEach { course ->
++                                    DropdownMenuItem(text = { Text(course.customName ?: "CUS") }, onClick = {
++                                        collectionName = course.customName ?: "CUS"
++                                        expanded = false
++                                    })
++                                }
++                            }
++                        }
++                    }
++                }
+
+                 androidx.compose.material3.Surface(
+                     color = MaterialTheme.colorScheme.surfaceVariant,

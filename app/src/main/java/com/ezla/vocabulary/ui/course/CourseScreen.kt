@@ -283,7 +283,7 @@ private fun BasicsContent(
                     val isCustomSelected = state.selectedLevel == Level.CUS
                     val isEnabled = selectedLanguageKey != null
                     SelectableButton(
-                        text = stringResource(R.string.course_level_custom),
+                        text = "CUS",
                         selected = isCustomSelected,
                         onClick = { onLevelSelected(Level.CUS) },
                         modifier = Modifier.fillMaxWidth(),
@@ -308,11 +308,9 @@ private fun BasicsContent(
         }
 
         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
-            val isCustomSelected = state.selectedLevel == Level.CUS
             ButtonGrid(
                 items = state.frequencyOptions,
-                columns = 2,
-                isEnabled = { !isCustomSelected }
+                columns = 2
             ) { tier, enabled, buttonModifier ->
                 SelectableButton(
                     text = stringResource(tier.labelRes()),
@@ -338,7 +336,6 @@ private fun DetailsContent(
     val scrollState = rememberScrollState()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
-    val isCustomSelected = state.selectedLevel == Level.CUS
 
     Column(
         modifier = modifier
@@ -348,8 +345,7 @@ private fun DetailsContent(
         SelectionSection(title = stringResource(R.string.course_section_order)) {
             ButtonGrid(
                 items = state.orderOptions,
-                columns = 3,
-                isEnabled = { !isCustomSelected }
+                columns = 3
             ) { order, enabled, buttonModifier ->
                 SelectableButton(
                     text = stringResource(order.labelRes()),
@@ -372,8 +368,7 @@ private fun DetailsContent(
                 ) {
                     Checkbox(
                         checked = allSelected,
-                        onCheckedChange = { onTopicsAllToggle(it) },
-                        enabled = !isCustomSelected
+                        onCheckedChange = { onTopicsAllToggle(it) }
                     )
                     Text(
                         text = stringResource(R.string.course_topics_all),
@@ -388,7 +383,7 @@ private fun DetailsContent(
                 onToggle = onTopicToggle,
                 onMove = onTopicMove,
                 maxHeight = filterListHeight,
-                enabled = !isCustomSelected
+                enabled = true
             )
         }
     }

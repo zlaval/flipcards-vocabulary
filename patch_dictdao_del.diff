@@ -1,0 +1,10 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/dao/DictionaryDao.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/dao/DictionaryDao.kt
+@@ -155,5 +155,7 @@
+         languageCodes: List<String>
+     ): List<DictionaryEntity>
+
++    @Query("DELETE FROM dictionary WHERE custom_collection_id = :customCollectionId")
++    suspend fun deleteByCustomCollectionId(customCollectionId: String)
+
+ }

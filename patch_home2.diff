@@ -1,0 +1,19 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/repository/HomeRepository.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/repository/HomeRepository.kt
+@@ -10,6 +10,7 @@
+ import com.ezla.vocabulary.data.entity.CourseEntity
+ import com.ezla.vocabulary.data.IdProvider
+ import com.ezla.vocabulary.data.entity.DictionaryEntity
++import com.ezla.vocabulary.data.entity.toSqlListLiteral
+ import com.ezla.vocabulary.data.entity.FrequencyTier
+ import com.ezla.vocabulary.data.entity.LanguageEntity
+ import com.ezla.vocabulary.data.entity.Level
+@@ -60,7 +61,7 @@
+         frequencyTier: FrequencyTier,
+     )
+
+-    suspend fun importCustomDictionary(lines: List<String>)
++    suspend fun importCustomDictionary(lines: List<String>, collectionName: String)
+
+     suspend fun deleteCourse(courseId: String)
+ }

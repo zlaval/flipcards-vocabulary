@@ -10,6 +10,7 @@ import com.ezla.vocabulary.data.dao.SettingsDao
 import com.ezla.vocabulary.data.entity.CourseEntity
 import com.ezla.vocabulary.data.IdProvider
 import com.ezla.vocabulary.data.entity.DictionaryEntity
+import com.ezla.vocabulary.data.entity.toSqlListLiteral
 import com.ezla.vocabulary.data.entity.FrequencyTier
 import com.ezla.vocabulary.data.entity.LanguageEntity
 import com.ezla.vocabulary.data.entity.Level
@@ -60,7 +61,7 @@ interface HomeRepository {
         frequencyTier: FrequencyTier,
     )
 
-    suspend fun importCustomDictionary(lines: List<String>)
+    suspend fun importCustomDictionary(lines: List<String>, collectionName: String)
 
     suspend fun deleteCourse(courseId: String)
 }
@@ -199,41 +200,68 @@ class DefaultHomeRepository @Inject constructor(
 
     override suspend fun deleteCourse(courseId: String) {
         courseDao.deleteById(courseId)
+        dictionaryDao.deleteByCustomCollectionId(courseId)
     }
 
-    override suspend fun importCustomDictionary(lines: List<String>) {
+    override suspend fun importCustomDictionary(lines: List<String>, collectionName: String) {
         val dataRows = lines.drop(1).filter { it.isNotBlank() }
+        if (dataRows.isEmpty()) return
+
+        val firstRowParts = dataRows.first().split(",").map { it.trim() }
+        if (firstRowParts.size < 4) return
+
+        val l1Code = firstRowParts[0]
+
+        ensureLanguageActive(l1Code)
+
+        var course = courseDao.findCustomCourse(Level.CUS, collectionName, l1Code)
+        if (course == null) {
+            course = CourseEntity(
+                languageCode = l1Code,
+                level = Level.CUS,
+                customName = collectionName,
+                topics = listOf(Topic.custom.name).toSqlListLiteral(),
+                deckSize = 10,
+                order = Order.Alphabetical,
+                frequencyTier = FrequencyTier.ALL,
+                activeTopic = Topic.custom,
+                active = false
+            )
+            courseDao.insert(course)
+        }
 
         dataRows.forEach { row ->
             val parts = row.split(",").map { it.trim() }
             if (parts.size >= 4) {
-                val l1Code = parts[0]
-                val l2Code = parts[1]
+                val l1CodeRow = parts[0]
+                val l2CodeRow = parts[1]
                 val w1 = parts[2]
                 val w2 = parts[3]
 
-                ensureLanguageActive(l1Code)
-                ensureLanguageActive(l2Code)
+                ensureLanguageActive(l1CodeRow)
+                ensureLanguageActive(l2CodeRow)
 
-                val w1Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l1Code, w1, Level.CUS) > 0
-                val w2Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l2Code, w2, Level.CUS) > 0
+                val w1Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l1CodeRow, w1, Level.CUS, course.id) > 0
+                val w2Exists = dictionaryDao.countByLanguageAndLexemeAndLevel(l2CodeRow, w2, Level.CUS, course.id) > 0
 
                 if (!w1Exists && !w2Exists) {
                     val lexemeCode = IdProvider.newId()
                     val d1 = DictionaryEntity(
                         lexemeCode = lexemeCode,
-                        languageCode = l1Code,
+                        languageCode = l1CodeRow,
                         lexeme = w1,
                         level = Level.CUS,
                         topic = Topic.custom,
+                        customCollectionId = course.id,
                         frequency = 10
                     )
                     val d2 = DictionaryEntity(
                         lexemeCode = lexemeCode,
-                        languageCode = l2Code,
+                        languageCode = l2CodeRow,
                         lexeme = w2,
                         level = Level.CUS,
                         topic = Topic.custom,
+                        customCollectionId = course.id,
                         frequency = 10
                     )
                     dictionaryDao.insertAll(listOf(d1, d2))

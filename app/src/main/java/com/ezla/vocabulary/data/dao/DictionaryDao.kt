@@ -17,12 +17,14 @@ interface DictionaryDao {
         WHERE language_code = :languageCode
           AND LOWER(lexeme) = LOWER(:lexeme)
           AND level = :level
+          AND (:customCollectionId IS NULL OR custom_collection_id = :customCollectionId)
         """
     )
     suspend fun countByLanguageAndLexemeAndLevel(
         languageCode: String,
         lexeme: String,
-        level: Level
+        level: Level,
+        customCollectionId: String? = null
     ): Int
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -35,6 +37,7 @@ interface DictionaryDao {
         WHERE d.level = :level
           AND d.topic IN (:topics)
           AND d.language_code = :languageCode
+          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
           AND NOT EXISTS (
@@ -51,6 +54,7 @@ interface DictionaryDao {
         level: Level,
         languageCode: String,
         topics: List<String>,
+        customCollectionId: String?,
         minFrequency: Int?,
         maxFrequency: Int?,
         limit: Int
@@ -95,6 +99,7 @@ interface DictionaryDao {
         WHERE d.level = :level
           AND d.topic IN (:topics)
           AND d.language_code = :languageCode
+          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
           AND NOT EXISTS (
@@ -111,6 +116,7 @@ interface DictionaryDao {
         level: Level,
         languageCode: String,
         topics: List<String>,
+        customCollectionId: String?,
         minFrequency: Int?,
         maxFrequency: Int?,
         limit: Int
@@ -123,6 +129,7 @@ interface DictionaryDao {
         WHERE d.level = :level
           AND d.topic IN (:topics)
           AND d.language_code = :languageCode
+          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
           AND NOT EXISTS (
@@ -137,6 +144,7 @@ interface DictionaryDao {
         level: Level,
         languageCode: String,
         topics: List<String>,
+        customCollectionId: String?,
         minFrequency: Int?,
         maxFrequency: Int?,
     ): Int
@@ -153,5 +161,7 @@ interface DictionaryDao {
         languageCodes: List<String>
     ): List<DictionaryEntity>
 
+    @Query("DELETE FROM dictionary WHERE custom_collection_id = :customCollectionId")
+    suspend fun deleteByCustomCollectionId(customCollectionId: String)
 
 }

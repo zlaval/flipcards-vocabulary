@@ -1,0 +1,24 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
+@@ -107,7 +107,11 @@
+                     contentAlignment = Alignment.Center
+                 ) {
+                     Text(
+-                        text = level.name,
++                        text = if (level == Level.CUS && currentCourseId != null) {
++                            menuState.courses.find { it.id == currentCourseId }?.customName ?: level.name
++                        } else {
++                            level.name
++                        },
+                         style = MaterialTheme.typography.bodyMedium,
+                         color = MaterialTheme.colorScheme.onSecondaryContainer,
+                         modifier = Modifier.align(Alignment.Center)
+@@ -528,7 +532,7 @@
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     Text(
+-                        text = course.level.name,
++                        text = course.customName ?: course.level.name,
+                         style = MaterialTheme.typography.bodySmall,
+                         color = contentColor
+                     )

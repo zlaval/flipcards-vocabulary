@@ -1,0 +1,16 @@
+<<<<<<< SEARCH
+    @ColumnInfo(name = "language_code")
+    val languageCode: String = "en",
+
+    @ColumnInfo(name = "level")
+    val level: Level,
+=======
+    @ColumnInfo(name = "language_code")
+    val languageCode: String = "en",
+
+    @ColumnInfo(name = "level")
+    val level: Level,
+
+    @ColumnInfo(name = "custom_name")
+    val customName: String? = null,
+>>>>>>> REPLACE

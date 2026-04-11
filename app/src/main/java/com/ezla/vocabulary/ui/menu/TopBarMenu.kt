@@ -40,7 +40,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -113,6 +117,7 @@ fun Menu(
         ImportCustomDictionaryDialog(
             onDismiss = { showImportDialog = false },
             onImport = viewModel::onImportCsv,
+            courses = menuState.courses.filter { it.level == Level.CUS },
             importStatus = menuState.importStatus,
             onResetStatus = viewModel::resetImportStatus
         )
@@ -151,7 +156,11 @@ fun Menu(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = level.name,
+                        text = if (level == Level.CUS && currentCourseId != null) {
+                            menuState.courses.find { it.id == currentCourseId }?.customName ?: level.name
+                        } else {
+                            level.name
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.align(Alignment.Center)
@@ -313,18 +322,22 @@ fun Menu(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ImportCustomDictionaryDialog(
     onDismiss: () -> Unit,
-    onImport: (Uri) -> Unit,
+    onImport: (Uri, String) -> Unit,
+    courses: List<CourseEntity>,
     importStatus: ImportStatus,
     onResetStatus: () -> Unit
 ) {
+    var collectionName by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        if (uri != null) {
-            onImport(uri)
+        if (uri != null && collectionName.isNotBlank()) {
+            onImport(uri, collectionName)
         }
     }
 
@@ -382,6 +395,35 @@ private fun ImportCustomDictionaryDialog(
                     style = MaterialTheme.typography.bodyMedium
                 )
 
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded }
+                ) {
+                    OutlinedTextField(
+                        value = collectionName,
+                        onValueChange = { collectionName = it; expanded = true },
+                        label = { Text("Collection Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable, true),
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                    )
+
+                    if (courses.isNotEmpty()) {
+                        val filteredCourses = courses.filter { it.customName?.contains(collectionName, ignoreCase = true) == true || collectionName.isEmpty() }.distinctBy { it.customName }
+                        if (filteredCourses.isNotEmpty()) {
+                            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                filteredCourses.forEach { course ->
+                                    DropdownMenuItem(text = { Text(course.customName ?: "CUS") }, onClick = {
+                                        collectionName = course.customName ?: "CUS"
+                                        expanded = false
+                                    })
+                                }
+                            }
+                        }
+                    }
+                }
+
                 androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = MaterialTheme.shapes.medium,
@@ -417,7 +459,7 @@ private fun ImportCustomDictionaryDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(
                         onClick = { launcher.launch("text/*") },
-                        enabled = importStatus != ImportStatus.Loading
+                        enabled = importStatus != ImportStatus.Loading && collectionName.isNotBlank()
                     ) {
                         if (importStatus == ImportStatus.Loading) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))
@@ -560,7 +602,7 @@ private fun LanguageCourseList(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = course.level.name,
+                        text = course.customName ?: course.level.name,
                         style = MaterialTheme.typography.bodySmall,
                         color = contentColor
                     )

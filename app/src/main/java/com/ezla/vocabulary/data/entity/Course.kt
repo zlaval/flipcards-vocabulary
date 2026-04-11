@@ -12,7 +12,7 @@ import java.time.Instant
     tableName = "courses",
     indices = [
         Index(
-            value = ["language_code", "level"],
+            value = ["language_code", "level", "custom_name"],
             unique = true,
             name = "index_courses_language_code_level"
         )
@@ -35,6 +35,9 @@ data class CourseEntity(
 
     @ColumnInfo(name = "level")
     val level: Level,
+
+    @ColumnInfo(name = "custom_name")
+    val customName: String? = null,
 
     @ColumnInfo(name = "topics")
     val topics: String,

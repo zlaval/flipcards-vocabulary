@@ -1,0 +1,85 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
+@@ -278,18 +278,6 @@
+                     )
+                 }
+
+-                if (customLevel != null) {
+-                    Spacer(modifier = Modifier.height(12.dp))
+-                    val isCustomSelected = state.selectedLevel == Level.CUS
+-                    val isEnabled = selectedLanguageKey != null
+-                    SelectableButton(
+-                        text = "CUS",
+-                        selected = isCustomSelected,
+-                        onClick = { onLevelSelected(Level.CUS) },
+-                        modifier = Modifier.fillMaxWidth(),
+-                        enabled = isEnabled
+-                    )
+-                }
+             }
+         }
+
+@@ -308,11 +296,9 @@
+         }
+
+         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+-            val isCustomSelected = state.selectedLevel == Level.CUS
+             ButtonGrid(
+                 items = state.frequencyOptions,
+                 columns = 2,
+-                isEnabled = { !isCustomSelected }
+             ) { tier, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(tier.labelRes()),
+@@ -337,18 +323,16 @@
+     val scrollState = rememberScrollState()
+     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+     val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
+-    val isCustomSelected = state.selectedLevel == Level.CUS
+
+     Column(
+         modifier = modifier
+             .verticalScroll(scrollState),
+         verticalArrangement = Arrangement.spacedBy(32.dp)
+     ) {
+         SelectionSection(title = stringResource(R.string.course_section_order)) {
+             ButtonGrid(
+                 items = state.orderOptions,
+                 columns = 3,
+-                isEnabled = { !isCustomSelected }
+             ) { order, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(order.labelRes()),
+@@ -361,23 +345,19 @@
+         }
+
+         SelectionSection(title = stringResource(R.string.course_section_topics)) {
+-            if (isCustomSelected) {
+-                TopicSelectionFilter(
+-                    topics = listOf(Topic.custom),
+-                    selectedTopics = setOf(Topic.custom),
+-                    onTopicToggle = {},
+-                    onTopicsAllToggle = {},
+-                    onTopicMove = { _, _ -> },
+-                    modifier = Modifier.height(filterListHeight)
+-                )
+-            } else {
+-                TopicSelectionFilter(
+-                    topics = state.topicOptions,
+-                    selectedTopics = state.selectedTopics,
+-                    onTopicToggle = onTopicToggle,
+-                    onTopicsAllToggle = onTopicsAllToggle,
+-                    onTopicMove = onTopicMove,
+-                    modifier = Modifier.height(filterListHeight)
+-                )
+-            }
++            TopicSelectionFilter(
++                topics = state.topicOptions,
++                selectedTopics = state.selectedTopics,
++                onTopicToggle = onTopicToggle,
++                onTopicsAllToggle = onTopicsAllToggle,
++                onTopicMove = onTopicMove,
++                modifier = Modifier.height(filterListHeight)
++            )
+         }
+     }

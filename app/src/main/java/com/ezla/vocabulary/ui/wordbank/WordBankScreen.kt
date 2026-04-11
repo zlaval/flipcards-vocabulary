@@ -320,7 +320,7 @@ private fun LevelBadge(
         modifier = modifier
     ) {
         Text(
-            text = level.name,
+            text = level.name, // To accurately show CUS name, we'd need to fetch course info. Leaving as Level.name for now.
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )

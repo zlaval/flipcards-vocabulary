@@ -1,0 +1,39 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
+@@ -337,8 +337,6 @@
+     val scrollState = rememberScrollState()
+     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+     val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
+-    val isCustomSelected = state.selectedLevel == Level.CUS
+
+     Column(
+         modifier = modifier
+@@ -347,8 +345,7 @@
+         SelectionSection(title = stringResource(R.string.course_section_order)) {
+             ButtonGrid(
+                 items = state.orderOptions,
+-                columns = 3,
+-                isEnabled = { !isCustomSelected }
++                columns = 3
+             ) { order, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(order.labelRes()),
+@@ -371,8 +368,7 @@
+                 ) {
+                     Checkbox(
+                         checked = allSelected,
+-                        onCheckedChange = { onTopicsAllToggle(it) },
+-                        enabled = !isCustomSelected
++                        onCheckedChange = { onTopicsAllToggle(it) }
+                     )
+                     Text(
+                         text = stringResource(R.string.course_topics_all),
+@@ -387,7 +383,7 @@
+                 onToggle = onTopicToggle,
+                 onMove = onTopicMove,
+                 maxHeight = filterListHeight,
+-                enabled = !isCustomSelected
++                enabled = true
+             )
+         }
+     }

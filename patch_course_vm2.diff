@@ -1,0 +1,23 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseViewModel.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseViewModel.kt
+@@ -140,15 +140,7 @@
+         val current = _uiState.value
+         if (!current.isBasicsValid()) return
+
+-        _uiState.update { state ->
+-            if (state.selectedLevel == Level.CUS) {
+-                state.copy(
+-                    step = CourseStep.Details,
+-                    selectedOrder = Order.Alphabetical,
+-                    selectedTopics = state.topicOptions.toSet()
+-                )
+-            } else {
+-                state.copy(step = CourseStep.Details)
+-            }
+-        }
++        _uiState.update { state ->
++            state.copy(step = CourseStep.Details)
++        }
+     }
+
+     fun onBackStep() {

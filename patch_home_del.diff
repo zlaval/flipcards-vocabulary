@@ -1,0 +1,10 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/repository/HomeRepository.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/repository/HomeRepository.kt
+@@ -201,6 +201,7 @@
+
+     override suspend fun deleteCourse(courseId: String) {
+         courseDao.deleteById(courseId)
++        dictionaryDao.deleteByCustomCollectionId(courseId)
+     }
+
+     override suspend fun importCustomDictionary(lines: List<String>, collectionName: String) {
