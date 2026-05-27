@@ -1,0 +1,70 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
+@@ -280,18 +280,6 @@
+                         enabled = enabled
+                     )
+                 }
+-
+-                if (customLevel != null) {
+-                    Spacer(modifier = Modifier.height(12.dp))
+-                    val isCustomSelected = state.selectedLevel == Level.CUS
+-                    val isEnabled = selectedLanguageKey != null
+-                    SelectableButton(
+-                        text = "CUS",
+-                        selected = isCustomSelected,
+-                        onClick = { onLevelSelected(Level.CUS) },
+-                        modifier = Modifier.fillMaxWidth(),
+-                        enabled = isEnabled
+-                    )
+-                }
+             }
+         }
+
+@@ -308,12 +296,10 @@
+         }
+
+         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+-            val isCustomSelected = state.selectedLevel == Level.CUS
+             ButtonGrid(
+                 items = state.frequencyOptions,
+                 columns = 2,
+-                isEnabled = { !isCustomSelected }
+             ) { tier, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(tier.labelRes()),
+@@ -339,15 +325,12 @@
+     modifier: Modifier = Modifier
+ ) {
+     val scrollState = rememberScrollState()
+-    val isCustomSelected = state.selectedLevel == Level.CUS
+
+     Column(
+         modifier = modifier.verticalScroll(scrollState),
+         verticalArrangement = Arrangement.spacedBy(32.dp)
+     ) {
+-        if (!isCustomSelected) {
+-            SelectionSection(title = stringResource(R.string.course_section_order)) {
++        SelectionSection(title = stringResource(R.string.course_section_order)) {
+                 ButtonGrid(
+                     items = state.orderOptions,
+                     columns = 2
+@@ -359,7 +342,6 @@
+                         modifier = buttonModifier
+                     )
+                 }
+-            }
+         }
+
+-        if (!isCustomSelected) {
+-            SelectionSection(
++        SelectionSection(
+                 title = stringResource(R.string.course_section_topics),
+                 action = {
+                     val allSelected = state.selectedTopics.size == state.topicOptions.size
+@@ -382,7 +364,6 @@
+                     onMove = onTopicMoved
+                 )
+             }
+-        }
+     }
+ }

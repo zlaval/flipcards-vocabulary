@@ -97,6 +97,9 @@ data class DictionaryEntity(
     @ColumnInfo(name = "frequency")
     val frequency: Int,
 
+    @ColumnInfo(name = "custom_collection_id")
+    val customCollectionId: String? = null,
+
     )
 
 enum class Level {

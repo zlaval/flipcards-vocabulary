@@ -1,0 +1,12 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/entity/Dictionary.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/entity/Dictionary.kt
+@@ -95,6 +95,9 @@
+     @ColumnInfo(name = "frequency")
+     val frequency: Int,
+
++    @ColumnInfo(name = "custom_collection_id")
++    val customCollectionId: String? = null,
++
+     )
+
+ enum class Level {

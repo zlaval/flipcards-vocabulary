@@ -1,0 +1,46 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseViewModel.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseViewModel.kt
+@@ -73,7 +73,7 @@
+             _uiState.update { state ->
+                 state.copy(
+                     isLoading = false,
+-                    levelOptions = Level.entries.map { LevelOption(it) },
++                    levelOptions = Level.entries.filter { it != Level.CUS }.map { LevelOption(it) },
+                     topicOptions = availableTopics,
+                     selectedTopics = availableTopics.toSet(),
+                 )
+@@ -87,14 +87,7 @@
+             val occupied = state.occupiedLevelsByLanguage[languageKey].orEmpty()
+             if (occupied.contains(level)) return@update state
+
+-            if (level == Level.CUS) {
+-                state.copy(
+-                    selectedLevel = level,
+-                    selectedFrequency = FrequencyTier.ALL
+-                )
+-            } else {
+-                state.copy(selectedLevel = level)
+-            }
++            state.copy(selectedLevel = level)
+         }
+     }
+
+@@ -148,15 +141,7 @@
+         val current = _uiState.value
+         if (!current.isBasicsValid()) return
+
+-        _uiState.update { state ->
+-            if (state.selectedLevel == Level.CUS) {
+-                state.copy(
+-                    step = CourseStep.Details,
+-                    selectedOrder = Order.Alphabetical,
+-                    selectedTopics = state.topicOptions.toSet()
+-                )
+-            } else {
+-                state.copy(step = CourseStep.Details)
+-            }
+-        }
++        _uiState.update { state -> state.copy(step = CourseStep.Details) }
+     }
+
+     fun onBackStep() {

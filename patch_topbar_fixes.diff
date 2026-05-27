@@ -1,0 +1,26 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
+@@ -118,6 +118,7 @@
+         ImportCustomDictionaryDialog(
+             onDismiss = { showImportDialog = false },
+             onImport = viewModel::onImportCsv,
++            courses = menuState.courses.filter { it.level == Level.CUS },
+             importStatus = menuState.importStatus,
+             onResetStatus = viewModel::resetImportStatus
+         )
+@@ -321,12 +322,15 @@
+     }
+ }
+
++@OptIn(ExperimentalMaterial3Api::class)
+ @Composable
+ private fun ImportCustomDictionaryDialog(
+     onDismiss: () -> Unit,
+     onImport: (Uri, String) -> Unit,
++    courses: List<CourseEntity>,
+     importStatus: ImportStatus,
+     onResetStatus: () -> Unit
+ ) {
+     var collectionName by remember { mutableStateOf("") }
++    var expanded by remember { mutableStateOf(false) }
+     val launcher = rememberLauncherForActivityResult(

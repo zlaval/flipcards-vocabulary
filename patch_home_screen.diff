@@ -1,0 +1,11 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/home/HomeScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/home/HomeScreen.kt
+@@ -402,7 +402,7 @@
+             contentAlignment = Alignment.Center
+         ) {
+             Text(
+-                text = course.level.name,
++                text = course.customName ?: course.level.name,
+                 style = MaterialTheme.typography.titleMedium,
+                 fontWeight = FontWeight.Bold,
+                 color = MaterialTheme.colorScheme.primary

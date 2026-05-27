@@ -1,0 +1,113 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
+@@ -282,18 +282,6 @@
+                         modifier = buttonModifier,
+                         enabled = enabled
+                     )
+                 }
+-
+-                if (customLevel != null) {
+-                    Spacer(modifier = Modifier.height(12.dp))
+-                    val isCustomSelected = state.selectedLevel == Level.CUS
+-                    val isEnabled = selectedLanguageKey != null
+-                    SelectableButton(
+-                        text = "CUS",
+-                        selected = isCustomSelected,
+-                        onClick = { onLevelSelected(Level.CUS) },
+-                        modifier = Modifier.fillMaxWidth(),
+-                        enabled = isEnabled
+-                    )
+-                }
+             }
+         }
+
+@@ -310,12 +298,10 @@
+         }
+
+         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+-            val isCustomSelected = state.selectedLevel == Level.CUS
+             ButtonGrid(
+                 items = state.frequencyOptions,
+                 columns = 2,
+-                isEnabled = { !isCustomSelected }
+             ) { tier, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(tier.labelRes()),
+@@ -341,15 +327,12 @@
+     modifier: Modifier = Modifier
+ ) {
+     val scrollState = rememberScrollState()
+-    val isCustomSelected = state.selectedLevel == Level.CUS
+
+     Column(
+         modifier = modifier.verticalScroll(scrollState),
+         verticalArrangement = Arrangement.spacedBy(32.dp)
+     ) {
+-        if (!isCustomSelected) {
+-            SelectionSection(title = stringResource(R.string.course_section_order)) {
+-                ButtonGrid(
+-                    items = state.orderOptions,
+-                    columns = 2
+-                ) { option, _, buttonModifier ->
+-                    SelectableButton(
+-                        text = stringResource(option.labelRes()),
+-                        selected = state.selectedOrder == option,
+-                        onClick = { onOrderSelected(option) },
+-                        modifier = buttonModifier
+-                    )
+-                }
+-            }
+-        }
+-
+-        if (!isCustomSelected) {
+-            SelectionSection(
+-                title = stringResource(R.string.course_section_topics),
+-                action = {
+-                    val allSelected = state.selectedTopics.size == state.topicOptions.size
+-                    Checkbox(
+-                        checked = allSelected,
+-                        onCheckedChange = onTopicsAllToggle
+-                    )
+-                }
+-            ) {
+-                ReorderableTopicList(
+-                    topics = state.topicOptions,
+-                    selectedTopics = state.selectedTopics,
+-                    onTopicToggle = onTopicToggle,
+-                    onMove = onTopicMoved
+-                )
+-            }
+-        }
++        SelectionSection(title = stringResource(R.string.course_section_order)) {
++            ButtonGrid(
++                items = state.orderOptions,
++                columns = 2
++            ) { option, _, buttonModifier ->
++                SelectableButton(
++                    text = stringResource(option.labelRes()),
++                    selected = state.selectedOrder == option,
++                    onClick = { onOrderSelected(option) },
++                    modifier = buttonModifier
++                )
++            }
++        }
++
++        SelectionSection(
++            title = stringResource(R.string.course_section_topics),
++            action = {
++                val allSelected = state.selectedTopics.size == state.topicOptions.size
++                Checkbox(
++                    checked = allSelected,
++                    onCheckedChange = onTopicsAllToggle
++                )
++            }
++        ) {
++            ReorderableTopicList(
++                topics = state.topicOptions,
++                selectedTopics = state.selectedTopics,
++                onTopicToggle = onTopicToggle,
++                onMove = onTopicMoved
++            )
++        }
+     }
+ }

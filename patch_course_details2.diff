@@ -1,0 +1,54 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/course/CourseScreen.kt
+@@ -296,11 +296,9 @@
+         }
+
+         SelectionSection(title = stringResource(R.string.course_section_frequency)) {
+-            val isCustomSelected = state.selectedLevel == Level.CUS
+             ButtonGrid(
+                 items = state.frequencyOptions,
+-                columns = 2,
+-                isEnabled = { !isCustomSelected }
++                columns = 2
+             ) { tier, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(tier.labelRes()),
+@@ -324,18 +322,16 @@
+     val scrollState = rememberScrollState()
+     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+     val filterListHeight = (screenHeight * 0.65f).coerceAtLeast(320.dp)
+-    val isCustomSelected = state.selectedLevel == Level.CUS
+
+     Column(
+         modifier = modifier
+             .verticalScroll(scrollState),
+         verticalArrangement = Arrangement.spacedBy(32.dp)
+     ) {
+         SelectionSection(title = stringResource(R.string.course_section_order)) {
+             ButtonGrid(
+                 items = state.orderOptions,
+-                columns = 3,
+-                isEnabled = { !isCustomSelected }
++                columns = 3
+             ) { order, enabled, buttonModifier ->
+                 SelectableButton(
+                     text = stringResource(order.labelRes()),
+@@ -357,8 +353,7 @@
+                 ) {
+                     Checkbox(
+                         checked = allSelected,
+-                        onCheckedChange = { onTopicsAllToggle(it) },
+-                        enabled = !isCustomSelected
++                        onCheckedChange = { onTopicsAllToggle(it) }
+                     )
+                     Text(
+                         text = stringResource(R.string.course_topics_all),
+@@ -373,7 +368,7 @@
+                 onToggle = onTopicToggle,
+                 onMove = onTopicMove,
+                 maxHeight = filterListHeight,
+-                enabled = !isCustomSelected
++                enabled = true
+             )
+         }
+     }

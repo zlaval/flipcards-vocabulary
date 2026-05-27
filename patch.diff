@@ -1,0 +1,20 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/entity/Course.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/entity/Course.kt
+@@ -12,7 +12,7 @@
+     tableName = "courses",
+     indices = [
+         Index(
+-            value = ["language_code", "level"],
++            value = ["language_code", "level", "custom_name"],
+             unique = true,
+             name = "index_courses_language_code_level"
+         )
+@@ -35,6 +35,9 @@
+     @ColumnInfo(name = "level")
+     val level: Level,
+
++    @ColumnInfo(name = "custom_name")
++    val customName: String? = null,
++
+     @ColumnInfo(name = "topics")
+     val topics: String,

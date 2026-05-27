@@ -1,0 +1,66 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/dao/DictionaryDao.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/dao/DictionaryDao.kt
+@@ -15,12 +15,14 @@
+         WHERE language_code = :languageCode
+           AND LOWER(lexeme) = LOWER(:lexeme)
+           AND level = :level
++          AND (:customCollectionId IS NULL OR custom_collection_id = :customCollectionId)
+         """
+     )
+     suspend fun countByLanguageAndLexemeAndLevel(
+         languageCode: String,
+         lexeme: String,
+-        level: Level
++        level: Level,
++        customCollectionId: String? = null
+     ): Int
+
+     @Insert(onConflict = OnConflictStrategy.IGNORE)
+@@ -32,6 +34,7 @@
+         WHERE d.level = :level
+           AND d.topic IN (:topics)
+           AND d.language_code = :languageCode
++          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
+           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
+           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
+           AND NOT EXISTS (
+@@ -47,6 +50,7 @@
+         level: Level,
+         languageCode: String,
+         topics: List<String>,
++        customCollectionId: String?,
+         minFrequency: Int?,
+         maxFrequency: Int?,
+         limit: Int
+@@ -84,6 +88,7 @@
+         WHERE d.level = :level
+           AND d.topic IN (:topics)
+           AND d.language_code = :languageCode
++          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
+           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
+           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
+           AND NOT EXISTS (
+@@ -99,6 +104,7 @@
+         level: Level,
+         languageCode: String,
+         topics: List<String>,
++        customCollectionId: String?,
+         minFrequency: Int?,
+         maxFrequency: Int?,
+         limit: Int
+@@ -111,6 +117,7 @@
+         WHERE d.level = :level
+           AND d.topic IN (:topics)
+           AND d.language_code = :languageCode
++          AND (:customCollectionId IS NULL OR d.custom_collection_id = :customCollectionId)
+           AND (:minFrequency IS NULL OR d.frequency >= :minFrequency)
+           AND (:maxFrequency IS NULL OR d.frequency <= :maxFrequency)
+           AND NOT EXISTS (
+@@ -125,6 +132,7 @@
+         level: Level,
+         languageCode: String,
+         topics: List<String>,
++        customCollectionId: String?,
+         minFrequency: Int?,
+         maxFrequency: Int?,
+     ): Int

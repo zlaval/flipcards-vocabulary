@@ -9,9 +9,10 @@ CREATE TABLE IF NOT EXISTS `languages` (
 );
 
 CREATE TABLE IF NOT EXISTS `courses` (
-    `id` TEXT NOT NULL primary key,
+    `id` TEXT NOT NULL,
     `language_code` TEXT NOT NULL,
     `level` TEXT NOT NULL,
+    `custom_name` TEXT,
     `topics` TEXT NOT NULL,
     `deck_size` INTEGER NOT NULL,
     `order` TEXT NOT NULL,
@@ -19,11 +20,11 @@ CREATE TABLE IF NOT EXISTS `courses` (
     `active_topic` TEXT NOT NULL,
     `active` INTEGER NOT NULL,
     `started_at` INTEGER NOT NULL,
+    PRIMARY KEY(`id`),
     FOREIGN KEY(`language_code`) REFERENCES `languages`(`code`) ON UPDATE NO ACTION ON DELETE RESTRICT
-) ;
+);
 
-CREATE UNIQUE INDEX IF NOT EXISTS `index_courses_language_code_level`
-ON `courses` (`language_code`, `level`);
+CREATE UNIQUE INDEX IF NOT EXISTS `index_courses_language_code_level` ON `courses` (`language_code`, `level`, `custom_name`);
 
 CREATE TABLE IF NOT EXISTS `dictionary` (
     `lexeme_code` TEXT NOT NULL,
@@ -38,6 +39,8 @@ CREATE TABLE IF NOT EXISTS `dictionary` (
     PRIMARY KEY(`lexeme_code`, `language_code`),
     FOREIGN KEY(`language_code`) REFERENCES `languages`(`code`) ON UPDATE NO ACTION ON DELETE RESTRICT
 );
+
+ALTER TABLE dictionary ADD COLUMN custom_collection_id TEXT;
 
 -- Index for filtering by level, topic, and frequency
 CREATE INDEX IF NOT EXISTS `index_dictionary_language_code_level_topic_frequency`

@@ -37,6 +37,15 @@ interface CourseDao {
     )
     suspend fun findByLevel(level: Level): CourseEntity?
 
+    @Query(
+        """
+        SELECT * FROM courses
+        WHERE level = :level AND custom_name = :customName AND language_code = :languageCode
+        LIMIT 1
+        """
+    )
+    suspend fun findCustomCourse(level: Level, customName: String, languageCode: String): CourseEntity?
+
     @Query("SELECT * FROM courses WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): CourseEntity?
 

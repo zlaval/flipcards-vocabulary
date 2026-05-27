@@ -1,0 +1,38 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/DatabaseProvider.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/DatabaseProvider.kt
+@@ -4,6 +4,8 @@
+ import android.content.Context
+ import androidx.room.Room
+ import androidx.room.RoomDatabase
++import androidx.room.migration.Migration
++import androidx.sqlite.db.SupportSQLiteDatabase
+ import com.ezla.vocabulary.data.dao.CourseDao
+ import com.ezla.vocabulary.data.dao.DictionaryDao
+ import com.ezla.vocabulary.data.dao.LanguageDao
+@@ -21,6 +23,17 @@
+ @InstallIn(SingletonComponent::class)
+ object DatabaseProvider {
+
++    private val MIGRATION_2_3 = object : Migration(2, 3) {
++        override fun migrate(db: SupportSQLiteDatabase) {
++            db.execSQL("ALTER TABLE courses ADD COLUMN custom_name TEXT")
++            db.execSQL("ALTER TABLE dictionary ADD COLUMN custom_collection_id TEXT")
++
++            // Drop old index and recreate with custom_name
++            db.execSQL("DROP INDEX IF EXISTS index_courses_language_code_level")
++            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_courses_language_code_level ON courses (language_code, level, custom_name)")
++        }
++    }
++
+     @Provides
+     @Singleton
+     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
+@@ -36,7 +49,7 @@
+                     println("SQL Query: $sqlQuery SQL Args: $bindArgs")
+                 },
+                 executor = Executors.newSingleThreadExecutor()
+-            )
++            ).addMigrations(MIGRATION_2_3)
+
+         if (!databaseFile.exists()) {
+             builder.createFromAsset("databases/vocabulary.db")

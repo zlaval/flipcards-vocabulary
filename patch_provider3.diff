@@ -1,0 +1,16 @@
+--- ./app/src/main/java/com/ezla/vocabulary/data/DatabaseProvider.kt
++++ ./app/src/main/java/com/ezla/vocabulary/data/DatabaseProvider.kt
+@@ -29,11 +29,10 @@
+             db.execSQL("ALTER TABLE dictionary ADD COLUMN custom_collection_id TEXT")
+
+             // Drop old index and recreate with custom_name
+             db.execSQL("DROP INDEX IF EXISTS index_courses_language_code_level")
+-            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_courses_language_code_level ON courses (language_code, level) WHERE level != 'CUS'")
+-            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_courses_custom ON courses (language_code, level, custom_name) WHERE level = 'CUS'")
++            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_courses_language_code_level ON courses (language_code, level, custom_name)")
+
+             // Backfill existing CUS dictionary entries
+-            db.execSQL("UPDATE dictionary SET custom_collection_id = (SELECT id FROM courses WHERE courses.language_code = dictionary.language_code AND courses.level = 'CUS' LIMIT 1) WHERE level = 'CUS'")
++            db.execSQL("UPDATE dictionary SET custom_collection_id = (SELECT id FROM courses WHERE courses.language_code = dictionary.language_code AND courses.level = 'CUS' LIMIT 1) WHERE level = 'CUS' AND custom_collection_id IS NULL")
+         }
+     }

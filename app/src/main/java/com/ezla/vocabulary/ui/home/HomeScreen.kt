@@ -492,7 +492,7 @@ private fun LanguageCourseRow(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = course.level.name,
+                text = course.customName ?: course.level.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

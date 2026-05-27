@@ -162,15 +162,7 @@ class CourseViewModel @Inject constructor(
         if (!current.isBasicsValid()) return
 
         _uiState.update { state ->
-            if (state.selectedLevel == Level.CUS) {
-                state.copy(
-                    step = CourseStep.Details,
-                    selectedOrder = Order.Alphabetical,
-                    selectedTopics = state.topicOptions.toSet()
-                )
-            } else {
-                state.copy(step = CourseStep.Details)
-            }
+            state.copy(step = CourseStep.Details)
         }
     }
 

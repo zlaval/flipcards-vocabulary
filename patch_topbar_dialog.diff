@@ -1,0 +1,53 @@
+--- ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
++++ ./app/src/main/java/com/ezla/vocabulary/ui/menu/TopBarMenu.kt
+@@ -40,6 +40,7 @@
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.material3.TextButton
++import androidx.compose.material3.OutlinedTextField
+ import androidx.compose.material3.TopAppBarDefaults
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+@@ -316,13 +317,14 @@
+ @Composable
+ private fun ImportCustomDictionaryDialog(
+     onDismiss: () -> Unit,
+-    onImport: (Uri) -> Unit,
++    onImport: (Uri, String) -> Unit,
+     importStatus: ImportStatus,
+     onResetStatus: () -> Unit
+ ) {
++    var collectionName by remember { mutableStateOf("") }
+     val launcher = rememberLauncherForActivityResult(
+         contract = ActivityResultContracts.GetContent()
+     ) { uri: Uri? ->
+-        if (uri != null) {
+-            onImport(uri)
++        if (uri != null && collectionName.isNotBlank()) {
++            onImport(uri, collectionName)
+         }
+     }
+@@ -382,6 +384,14 @@
+                     style = MaterialTheme.typography.bodyMedium
+                 )
+
++                OutlinedTextField(
++                    value = collectionName,
++                    onValueChange = { collectionName = it },
++                    label = { Text("Collection Name") },
++                    singleLine = true,
++                    modifier = Modifier.fillMaxWidth()
++                )
++
+                 androidx.compose.material3.Surface(
+                     color = MaterialTheme.colorScheme.surfaceVariant,
+                     shape = MaterialTheme.shapes.medium,
+@@ -417,7 +427,7 @@
+                     Spacer(modifier = Modifier.width(8.dp))
+                     TextButton(
+                         onClick = { launcher.launch("text/*") },
+-                        enabled = importStatus != ImportStatus.Loading
++                        enabled = importStatus != ImportStatus.Loading && collectionName.isNotBlank()
+                     ) {
+                         if (importStatus == ImportStatus.Loading) {
+                             CircularProgressIndicator(modifier = Modifier.size(24.dp))

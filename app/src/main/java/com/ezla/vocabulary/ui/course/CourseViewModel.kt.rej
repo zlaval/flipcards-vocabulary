@@ -1,0 +1,22 @@
+--- CourseViewModel.kt
++++ CourseViewModel.kt
+@@ -158,16 +158,8 @@
+     fun onNextStep() {
+         val current = _uiState.value
+         if (!current.isBasicsValid()) return
+
+-        _uiState.update { state ->
+-            if (state.selectedLevel == Level.CUS) {
+-                state.copy(
+-                    step = CourseStep.Details,
+-                    selectedOrder = Order.Alphabetical,
+-                    selectedTopics = state.topicOptions.toSet()
+-                )
+-            } else {
+-                state.copy(step = CourseStep.Details)
+-            }
+-        }
++        _uiState.update { state ->
++            state.copy(step = CourseStep.Details)
++        }
+     }
