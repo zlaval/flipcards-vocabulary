@@ -41,7 +41,7 @@ object DatabaseProvider {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
-        val databaseName = "vocabulary_db_test_v3.db"
+        val databaseName = "vocabulary_db_v1.db"
         val databaseFile = context.getDatabasePath(databaseName)
         val builder = Room.databaseBuilder(
             context,
